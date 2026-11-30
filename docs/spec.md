@@ -150,6 +150,7 @@ public/js/home.js
 public/js/journey.js
 public/js/ride.js
 public/js/presets.js        the three POC presets
+public/home-photo.jpg       owner-provided photo for the Home hero card
 public/stylesheets/fonts.css
 public/stylesheets/brand.css   tokens + Pico overrides
 public/stylesheets/app.css     layout per page
@@ -218,6 +219,14 @@ All three are in Sanuki and Takamatsu, Kagawa, Japan. The intent allows 3 to 5; 
 
 Follows `docs/BRAND.md`. Light mode only, desktop and laptop widths (1280 px and up is the design target; nothing breaks down to 1024 px).
 
+### Chosen mockup
+
+**Mockup B, Docked** (`docs/mockups/mockup-b-docked.html`, `.png`), chosen 2026-11-30 because it matches the owner's vision for the design. The Home and Journey sections below follow it.
+
+- Home: the mini map in the hero card is replaced by the owner's own photo (`public/home-photo.jpg`, to be provided).
+- Journey: the docked sidebar has room for more items later (more presets, search, filters) without redoing the layout.
+- Mockups A (`mockup-a-classic`) and C (`mockup-c-map-first`) are kept in `docs/mockups/` for reference only.
+
 ### Colour tokens
 
 Defined in `brand.css` as CSS custom properties, then mapped onto Pico's variables (`--pico-primary-background`, `--pico-color`, and so on) so Pico components pick up the brand.
@@ -267,27 +276,35 @@ White panel bar, full width, 64 px tall: logo (32 px) and the word "Virtual-Velo
 +--------------------------------------------------------------+
 | [logo] Virtual-Velo                         [Home] [Journey] |
 +--------------------------------------------------------------+
-|                                                              |
-|   Ride anywhere from home.            (Instrument Serif)     |
-|   Pedal your home trainer and roll through Street View       |
-|   anywhere in the world.                                     |
-|   [ Start a ride ]  [ Continue last ride ]                   |
-|                                                              |
-|  +--Sea Green-----+  +--Marigold------+  +--Coral---------+  |
-|  | 1 Set up your  |  | 2 Pick a start |  | 3 Ride         |  |
-|  |   trainer      |  |                |  |                |  |
-|  +----------------+  +----------------+  +----------------+  |
-|                                                              |
-|  +--Device address------------------------------------------+|
-|  | http://192.168.1.20:3000/forward                  (mono) ||
-|  | Test it: curl -X POST http://localhost:3000/forward      ||
-|  +----------------------------------------------------------+|
-|  +--Troubleshooting---------+  +--Links-------------------+  |
-|  +--------------------------+  +--------------------------+  |
+|                                  +--hero card--------------+ |
+|  Ride anywhere from home.        |                         | |
+|  (Instrument Serif)              |      owner's photo      | |
+|  Pedal your home trainer and     |                         | |
+|  roll through Street View,       +-------------------------+ |
+|  anywhere in the world.  (h1)    | Your last ride          | |
+|  [ Start a ride ]                | 34.33584, 134.15533     | |
+|                                  | heading 72  [Continue..]| |
+|                                  +-------------------------+ |
+|  +--one panel---------------------------------------------+  |
+|  | (1) Set up your  --  (2) Pick a  --  (3) Ride          |  |
+|  |     trainer           start                            |  |
+|  +--------------------------------------------------------+  |
+|  +--Address for your sensor board-+  +--Troubleshooting--+  |
+|  | http://192.168.1.20:3000/fwd [Copy] | > Pedalling ...  |  |
+|  | http://10.0.0.14:3000/fwd   [Copy] | > The address .. |  |
+|  | Test without the board          |  | > The view ...    |  |
+|  | [ curl -X POST ... ] (dark)     |  | links: key, board, |  |
+|  +---------------------------------+  | Node.js           |  |
+|                                       +-------------------+  |
 +--------------------------------------------------------------+
 ```
 
-The three step cards carry a coloured number badge (Sea Green, Marigold, Coral) on a white card, in that order, per the brand rule for three things side by side.
+- Hero: two columns, text left (about 55%), hero card right. The tagline sits above the h1 in Instrument Serif, Sea Green ink. Only **Start a ride** sits under the text.
+- Hero card: white panel, photo on top filling the card width (about 220 px tall, `object-fit: cover`, rounded top corners), then a **Your last ride** row with the coordinates and heading in mono and a primary **Continue last ride** button. With no valid last position (R9), the card shows the photo only.
+- Steps: one white panel holding the three steps in a row, joined by short Sea Mist connector lines. Each step has a number badge in Sea Green, Marigold, Coral, in that order, per the brand rule for three things side by side.
+- Address panel: one row per LAN address on a page-coloured fill, mono URL and a **Copy** button (`navigator.clipboard.writeText`). Under it, "Test without the board" and the `curl` command in a Midnight block with Sea Mist mono text.
+- No-key notice (R3): not in mockup B. It goes full width between the hero and the steps panel, as a soft Marigold tint (`#FFF3D6`) rounded panel with a Marigold `!` badge, as in mockup A.
+- Troubleshooting panel: each item is a `<details>` with the question as `<summary>`, the first one open. The three links sit in a row at the bottom of this panel.
 
 ### Journey
 
@@ -295,20 +312,29 @@ The three step cards carry a coloured number badge (Sea Green, Marigold, Coral) 
 +--------------------------------------------------------------+
 | header                                                       |
 +--------------------------------------------------------------+
-| +--panel-----------+                                         |
-| | Pick a start     |            full-height map              |
-| | 1 Shido JR       |         (1) (2) (3) markers             |
-| | 2 Okushi Oda     |         (o) your location               |
-| | 3 Shioya Station |                                         |
-| | Continue last    |                                         |
-| | ride             |                                         |
-| | Or click any     |                                         |
-| | road on the map. |                                         |
-| +------------------+                                         |
-+--------------------------------------------------------------+
++--sidebar 360px-----+-----------------------------------------+
+| Pick a start       |                  [legend: start, you]   |
+| Suggested places   |                                         |
+| in Kagawa, Japan.  |         (1) (2) (3) markers             |
+| +--1 Shido JR----+ |         (o) your location               |
+| | 34.32201, ...  | |                                         |
+| +----------------+ |      +--card------------+               |
+| +--2 Okushi Oda--+ |      | Street View found|               |
+| +--3 Shioya St.--+ |      | 34.32562, ...    |               |
+| +--Continue last-+ |      | [Start ride here]|               |
+| | ride [Continue]| |      +--------v---------+               |
+| +----------------+ |               .  dropped pin            |
+| (+) Or click any   |                                  [+][-] |
+|     road on map.   |                                         |
++--------------------+-----------------------------------------+
 ```
 
-Preset markers: Sea Green circle symbol, Midnight number label. User location: Cerulean dot with white ring.
+- Sidebar: white, docked, full height below the header, 360 px wide, scrolls on its own if it outgrows the window. Sections stack top to bottom, so new ones can be added later without changing the layout.
+- Preset entries: page-coloured rounded cards with a Sea Green number badge, the name, and the coordinates in mono (5 decimals). Clicking one pans to it and opens its card (R15).
+- Continue card: Cerulean tint (`#E2F3F8`), saved coordinates and heading in mono, primary **Continue** button. Hidden with no valid last position.
+- Map: fills the rest of the width. Legend panel top right ("Suggested start", "You are here"). Zoom control bottom right.
+- Preset markers: Sea Green teardrop pin with white outline, Midnight number label. User location: Cerulean dot with white ring and a soft halo. Dropped pin: small Midnight dot with white ring.
+- Map cards (preset, dropped pin, no coverage) use the white panel style with a pointer. Coordinates in mono.
 
 ### Ride
 
@@ -339,18 +365,25 @@ Plain English, short, no exclamation marks.
 
 #### Home
 
-- Title: "Ride anywhere from home."
-- Lead: "Pedal your home trainer and roll through Street View, anywhere in the world."
+- Tagline (Instrument Serif): "Ride anywhere from home."
+- h1: "Pedal your home trainer and roll through Street View, anywhere in the world."
+- Hero card: **Your last ride**, then the coordinates and "heading 72°" style text.
 - Step 1, **Set up your trainer**: "Connect the sensor board to your trainer and set it to the address below. Keep this computer and the board on the same Wi-Fi."
 - Step 2, **Pick a start**: "Choose one of the suggested places, or click any road on the map."
 - Step 3, **Ride**: "Pedal to move forward. Use the arrow keys or drag the view to turn."
-- Device address panel title: **Address for your sensor board**.
+- Device address panel title: **Address for your sensor board**. Under it: "Set this in the board's code, then restart the board." Above the command: "Test without the board".
 - No-key notice: "No Google Maps key is set, so maps show a 'for development purposes only' watermark. Add `MAP_API_KEY` to a `.env` file and restart."
 - Troubleshooting:
   - "Pedalling does nothing: check the board and this computer are on the same Wi-Fi, and allow incoming connections if your computer asks."
   - "The address changed: your router gave this computer a new address. Update the board, or reserve the address in your router settings."
   - "The view doesn't move on a road: there may be no Street View there. Turn, or pick another start."
 - Links: Get a Google Maps API key; Sensor board code (`trailblazer-bike-esp8266`); Install Node.js.
+
+#### Journey
+
+- Sidebar: **Pick a start**, "Suggested places in Kagawa, Japan.", **Continue last ride** with a **Continue** button, "Or click any road on the map."
+- Legend: "Suggested start", "You are here".
+- Dropped pin with coverage: **Street View found**, coordinates, **Start ride here**. Without: "No Street View here. Try a road nearby." (R14).
 
 ## Testing
 

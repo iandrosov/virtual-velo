@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A: Classic - Virtual-Velo Home and Journey</title>
+<style>
+  @font-face { font-family: "Instrument Sans"; src: url("../../public/vendor/fonts/instrument-sans/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: "Instrument Serif"; src: url("../../public/vendor/fonts/instrument-serif/instrument-serif-latin-400-italic.woff2") format("woff2"); font-style: italic; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url("../../public/vendor/fonts/jetbrains-mono/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+  :root {
+    --vv-page: #F0F4F5; --vv-panel: #FFFFFF; --vv-ink: #073B4C; --vv-ink-soft: #3E6473;
+    --vv-sea-green: #06D6A0; --vv-marigold: #FFC145; --vv-coral: #F78C6B;
+    --vv-cerulean: #118AB2; --vv-raspberry: #EF476F;
+    --vv-sea-green-ink: #037A5A; --vv-marigold-ink: #8A5D00; --vv-cerulean-ink: #0E7396; --vv-raspberry-ink: #C9244D;
+    --vv-shadow: 0 1px 3px rgb(7 59 76 / 0.08);
+    --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: #DCE5E8; font-family: var(--sans); color: var(--vv-ink); font-size: 16px; line-height: 1.5; }
+  .frame { width: 1280px; margin: 0 auto 40px; }
+  .frame-label { font-family: var(--mono); font-size: 13px; color: var(--vv-ink-soft); margin: 0 0 8px; }
+  .screen { background: var(--vv-page); border-radius: 12px; overflow: hidden; box-shadow: 0 8px 30px rgb(7 59 76 / 0.12); }
+
+  header { height: 64px; background: var(--vv-panel); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; box-shadow: var(--vv-shadow); position: relative; z-index: 2; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; }
+  .brand img { height: 32px; }
+  nav { display: flex; gap: 8px; }
+  nav a { padding: 8px 18px; border-radius: 999px; text-decoration: none; color: var(--vv-ink); font-weight: 500; }
+  nav a[aria-current="page"] { background: var(--vv-sea-green); font-weight: 600; }
+
+  .button { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 8px; font: 600 16px var(--sans); text-decoration: none; color: var(--vv-ink); background: var(--vv-panel); box-shadow: var(--vv-shadow); }
+  .button.primary { background: var(--vv-sea-green); }
+  .panel { background: var(--vv-panel); border-radius: 12px; box-shadow: var(--vv-shadow); padding: 24px; }
+  h1 { font-size: 40px; font-weight: 600; margin: 0; line-height: 1.15; }
+  h2 { font-size: 24px; font-weight: 600; margin: 0 0 12px; }
+  h3 { font-size: 18px; font-weight: 600; margin: 0 0 6px; }
+  p { margin: 0; }
+  code, .mono { font-family: var(--mono); font-size: 14px; }
+  a.link { color: var(--vv-cerulean-ink); }
+
+  /* Home */
+  .home { padding: 40px 48px 48px; display: grid; gap: 24px; }
+  .hero { padding: 24px 0 16px; display: grid; gap: 14px; }
+  .tagline { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 56px; }
+  .lead { font-size: 18px; max-width: 620px; color: var(--vv-ink-soft); }
+  .actions { display: flex; gap: 12px; margin-top: 8px; }
+  .notice { display: flex; gap: 12px; align-items: flex-start; background: #FFF3D6; border-radius: 12px; padding: 14px 18px; font-size: 15px; }
+  .notice .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--vv-marigold); display: grid; place-items: center; font: 700 13px var(--sans); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .step { display: grid; gap: 10px; align-content: start; }
+  .badge { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 600 18px var(--mono); }
+  .step p { color: var(--vv-ink-soft); }
+  .device { display: grid; gap: 14px; }
+  .address { font-family: var(--mono); font-size: 20px; background: var(--vv-page); border-radius: 8px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .address small { font-family: var(--sans); font-size: 13px; color: var(--vv-ink-soft); }
+  .test { color: var(--vv-ink-soft); font-size: 15px; }
+  .test code { background: var(--vv-page); padding: 3px 8px; border-radius: 6px; color: var(--vv-ink); }
+  .help { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  .help ul { margin: 0; padding-left: 20px; display: grid; gap: 10px; color: var(--vv-ink-soft); }
+  .help li strong { color: var(--vv-ink); font-weight: 600; }
+
+  /* Journey */
+  .journey { position: relative; height: 736px; }
+  .map { position: absolute; inset: 0; background: url("kagawa-map.svg") center / 100% 100% no-repeat; }
+  .pin { position: absolute; transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%; background: var(--vv-sea-green); display: grid; place-items: center; font: 600 15px var(--mono); box-shadow: 0 2px 6px rgb(7 59 76 / 0.3); border: 3px solid #fff; }
+  .pin.active { width: 44px; height: 44px; }
+  .me { position: absolute; transform: translate(-50%, -50%); width: 20px; height: 20px; border-radius: 50%; background: var(--vv-cerulean); border: 4px solid #fff; box-shadow: 0 0 0 10px rgb(17 138 178 / 0.18); }
+  .side { position: absolute; top: 24px; left: 24px; width: 320px; display: grid; gap: 16px; }
+  .side h2 { margin: 0; }
+  .presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .presets li { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 8px; }
+  .presets li.selected { background: var(--vv-page); }
+  .presets .n { width: 28px; height: 28px; border-radius: 50%; background: var(--vv-sea-green); display: grid; place-items: center; font: 600 13px var(--mono); flex: none; }
+  .presets .where { font-size: 13px; color: var(--vv-ink-soft); }
+  .hint { color: var(--vv-ink-soft); font-size: 15px; }
+  .card { position: absolute; transform: translate(-50%, calc(-100% - 34px)); width: 260px; display: grid; gap: 10px; padding: 18px; }
+  .card::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; background: #fff; transform: translateX(-50%) rotate(45deg); }
+  .card .coords { font-family: var(--mono); font-size: 13px; color: var(--vv-ink-soft); }
+  .zoom { position: absolute; right: 24px; bottom: 24px; display: grid; background: #fff; border-radius: 8px; box-shadow: var(--vv-shadow); }
+  .zoom span { width: 40px; height: 40px; display: grid; place-items: center; font-size: 22px; }
+</style>
+</head>
+<body>
+
+<section class="frame">
+  <p class="frame-label">Mockup A: Classic, Home ( / ), no Maps key set, last ride saved</p>
+  <div class="screen">
+    <header>
+      <div class="brand"><img src="../../public/v-velo-logo.png" alt="">Virtual-Velo</div>
+      <nav><a href="#" aria-current="page">Home</a><a href="#">Journey</a></nav>
+    </header>
+    <main class="home">
+      <section class="hero">
+        <h1 class="tagline">Ride anywhere from home.</h1>
+        <p class="lead">Pedal your home trainer and roll through Street View, anywhere in the world.</p>
+        <div class="actions">
+          <a class="button primary" href="#">Start a ride</a>
+          <a class="button" href="#">Continue last ride</a>
+        </div>
+      </section>
+
+      <div class="notice"><span class="dot">!</span><p>No Google Maps key is set, so maps show a "for development purposes only" watermark. Add <code>MAP_API_KEY</code> to a <code>.env</code> file and restart.</p></div>
+
+      <section class="steps">
+        <article class="panel step">
+          <span class="badge" style="background: var(--vv-sea-green)">1</span>
+          <h3>Set up your trainer</h3>
+          <p>Connect the sensor board to your trainer and set it to the address below. Keep this computer and the board on the same Wi-Fi.</p>
+        </article>
+        <article class="panel step">
+          <span class="badge" style="background: var(--vv-marigold)">2</span>
+          <h3>Pick a start</h3>
+          <p>Choose one of the suggested places, or click any road on the map.</p>
+        </article>
+        <article class="panel step">
+          <span class="badge" style="background: var(--vv-coral)">3</span>
+          <h3>Ride</h3>
+          <p>Pedal to move forward. Use the arrow keys or drag the view to turn.</p>
+        </article>
+      </section>
+
+      <section class="panel device">
+        <h2>Address for your sensor board</h2>
+        <div class="address">http://192.168.1.20:3000/forward <small>Wi-Fi</small></div>
+        <p class="test">Test it without the board: <code>curl -X POST http://localhost:3000/forward</code></p>
+      </section>
+
+      <section class="help">
+        <div class="panel">
+          <h2>Troubleshooting</h2>
+          <ul>
+            <li><strong>Pedalling does nothing:</strong> check the board and this computer are on the same Wi-Fi, and allow incoming connections if your computer asks.</li>
+            <li><strong>The address changed:</strong> your router gave this computer a new address. Update the board, or reserve the address in your router settings.</li>
+            <li><strong>The view doesn't move on a road:</strong> there may be no Street View there. Turn, or pick another start.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h2>Links</h2>
+          <ul>
+            <li><a class="link" href="#">Get a Google Maps API key</a></li>
+            <li><a class="link" href="#">Sensor board code</a> <code>trailblazer-bike-esp8266</code></li>
+            <li><a class="link" href="#">Install Node.js</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+</section>
+
+<section class="frame">
+  <p class="frame-label">Mockup A: Classic, Journey ( /start ), preset 3 selected, location granted</p>
+  <div class="screen">
+    <header>
+      <div class="brand"><img src="../../public/v-velo-logo.png" alt="">Virtual-Velo</div>
+      <nav><a href="#">Home</a><a href="#" aria-current="page">Journey</a></nav>
+    </header>
+    <main class="journey">
+      <div class="map"></div>
+      <span class="me" style="left: 30%; top: 47%" title="You are here"></span>
+      <span class="pin" style="left: 66.5%; top: 70%">1</span>
+      <span class="pin" style="left: 84.6%; top: 28%">2</span>
+      <span class="pin active" style="left: 58.8%; top: 54.7%">3</span>
+
+      <div class="panel card" style="left: 58.8%; top: 54.7%">
+        <h3>Shioya Station</h3>
+        <p class="coords">34.33584, 134.15533</p>
+        <a class="button primary" href="#">Start ride</a>
+      </div>
+
+      <aside class="panel side">
+        <h2>Pick a start</h2>
+        <ul class="presets">
+          <li><span class="n">1</span><div>Shido JR<div class="where">Sanuki, Kagawa</div></div></li>
+          <li><span class="n">2</span><div>Okushi Oda<div class="where">Sanuki, Kagawa</div></div></li>
+          <li class="selected"><span class="n">3</span><div>Shioya Station<div class="where">Takamatsu, Kagawa</div></div></li>
+        </ul>
+        <a class="button" href="#">Continue last ride</a>
+        <p class="hint">Or click any road on the map.</p>
+      </aside>
+
+      <div class="zoom"><span>+</span><span>&minus;</span></div>
+    </main>
+  </div>
+</section>
+
+</body>
+</html>
