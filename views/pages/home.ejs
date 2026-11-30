@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <%- include('../partials/head', { title: 'Home' }) %>
+</head>
+<body data-lan-urls="<%= JSON.stringify(lanUrls) %>" data-has-key="<%= hasKey %>">
+  <%- include('../partials/header', { active: 'home' }) %>
+
+  <main class="home">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="tagline">Ride anywhere from home.</p>
+        <h1>Pedal your home trainer and roll through Street View, anywhere in the world.</h1>
+        <div>
+          <a role="button" href="/start">Start a ride</a>
+        </div>
+      </div>
+      <article class="panel hero-card">
+        <img class="hero-photo" src="/bike-rest.jpg" width="1048" height="767"
+             alt="A bicycle resting against a white wall under a tiled roof">
+        <div class="last-ride" id="last-ride" hidden>
+          <h3>Your last ride</h3>
+          <a role="button" id="continue-ride" href="/start">Continue last ride</a>
+          <p class="mono soft" id="last-ride-position"></p>
+        </div>
+      </article>
+    </section>
+
+    <% if (!hasKey) { %>
+    <section class="panel notice" id="no-key-notice">
+      <span class="notice-badge" aria-hidden="true">!</span>
+      <p>No Google Maps key is set, so maps show a 'for development purposes only' watermark.</p>
+    </section>
+    <% } %>
+
+    <section class="panel steps" aria-label="How to start">
+      <div class="step">
+        <span class="step-badge step-1" aria-hidden="true">1</span>
+        <h3>Set up your trainer</h3>
+        <p class="soft">Connect the sensor board to your trainer and set it to the address below. Keep this computer and the board on the same Wi-Fi.</p>
+      </div>
+      <div class="step">
+        <span class="step-badge step-2" aria-hidden="true">2</span>
+        <h3>Pick a start</h3>
+        <p class="soft">Choose one of the suggested places, or click any road on the map.</p>
+      </div>
+      <div class="step">
+        <span class="step-badge step-3" aria-hidden="true">3</span>
+        <h3>Ride</h3>
+        <p class="soft">Pedal to move forward. Use the arrow keys or drag the view to turn.</p>
+      </div>
+    </section>
+
+    <section class="lower">
+      <div class="panel" id="device-address">
+        <h2>Address for your sensor board</h2>
+        <p class="soft">Set this in the board's code, then restart the board.</p>
+        <% if (lanUrls.length === 0) { %>
+        <p class="address-row">No network address found. Connect this computer to Wi-Fi.</p>
+        <% } %>
+        <% lanUrls.forEach((url) => { %>
+        <div class="address-row">
+          <code class="address"><%= url %></code>
+          <button type="button" class="secondary copy" data-copy="<%= url %>">Copy</button>
+        </div>
+        <% }) %>
+        <div class="command">
+          <p class="eyebrow">Test without the board</p>
+          <pre><code>curl -X POST <%= localForwardUrl %></code></pre>
+        </div>
+      </div>
+
+      <div class="panel troubleshooting">
+        <h2>Troubleshooting</h2>
+        <details open>
+          <summary>Pedalling does nothing</summary>
+          <p>Check the board and this computer are on the same Wi-Fi, and allow incoming connections if your computer asks.</p>
+        </details>
+        <details>
+          <summary>The address changed</summary>
+          <p>Your router gave this computer a new address. Update the board, or reserve the address in your router settings.</p>
+        </details>
+        <details>
+          <summary>The view doesn't move on a road</summary>
+          <p>There may be no Street View there. Turn, or pick another start.</p>
+        </details>
+        <div class="links">
+          <a href="https://developers.google.com/maps/documentation/javascript/get-api-key">Get a Google Maps API key</a>
+          <a href="https://github.com/iandrosov/trailblazer-bike-esp8266">Sensor board code</a>
+          <a href="https://nodejs.org/en/download">Install Node.js</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>

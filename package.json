@@ -1,0 +1,25 @@
+{
+  "name": "virtual-velo",
+  "version": "0.1.0",
+  "description": "Ride anywhere in the world through Street View from a home bike-trainer",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test test.js",
+    "test:e2e": "playwright test --project=fake",
+    "test:e2e:live": "playwright test --project=live"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  },
+  "license": "Apache-2.0"
+}

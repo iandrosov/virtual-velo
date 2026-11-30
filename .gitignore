@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 
 # Git stuff
 .DS_Store
+# Playwright
+test-results/
+playwright-report/

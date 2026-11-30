@@ -1,0 +1,65 @@
+:root {
+  --vv-page: #F0F4F5;
+  --vv-panel: #FFFFFF;
+  --vv-ink: #073B4C;
+  --vv-ink-soft: #3E6473;
+  --vv-sea-mist: #CDD8DB;
+  --vv-sea-green: #06D6A0;
+  --vv-marigold: #FFC145;
+  --vv-coral: #F78C6B;
+  --vv-cerulean: #118AB2;
+  --vv-raspberry: #EF476F;
+  --vv-sea-green-ink: #037A5A;
+  --vv-marigold-ink: #8A5D00;
+  --vv-cerulean-ink: #0E7396;
+  --vv-raspberry-ink: #C9244D;
+  --vv-marigold-tint: #FFF3D6;
+  --vv-cerulean-tint: #E2F3F8;
+  --vv-shadow: 0 1px 3px rgb(7 59 76 / 0.08);
+  --vv-radius-panel: 12px;
+  --vv-radius-button: 8px;
+
+  --vv-font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --vv-font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --vv-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+:root[data-theme="light"] {
+  --pico-font-family: var(--vv-font-sans);
+  --pico-font-family-sans-serif: var(--vv-font-sans);
+  --pico-font-family-monospace: var(--vv-font-mono);
+  --pico-font-size: 16px;
+  --pico-line-height: 1.5;
+  --pico-font-weight: 400;
+
+  --pico-background-color: var(--vv-page);
+  --pico-color: var(--vv-ink);
+  --pico-h1-color: var(--vv-ink);
+  --pico-h2-color: var(--vv-ink);
+  --pico-h3-color: var(--vv-ink);
+  --pico-muted-color: var(--vv-ink-soft);
+  --pico-muted-border-color: #E3EAEC;
+
+  --pico-primary: var(--vv-cerulean-ink);
+  --pico-primary-hover: var(--vv-ink);
+  --pico-primary-underline: rgb(14 115 150 / 0.5);
+  --pico-primary-hover-underline: var(--vv-ink);
+  --pico-primary-focus: rgb(6 214 160 / 0.4);
+  --pico-primary-background: var(--vv-sea-green);
+  --pico-primary-hover-background: #05C291;
+  --pico-primary-border: var(--vv-sea-green);
+  --pico-primary-hover-border: #05C291;
+  --pico-primary-inverse: var(--vv-ink);
+
+  --pico-secondary-background: var(--vv-panel);
+  --pico-secondary-hover-background: var(--vv-page);
+  --pico-secondary-border: var(--vv-panel);
+  --pico-secondary-hover-border: var(--vv-page);
+  --pico-secondary-inverse: var(--vv-ink);
+
+  --pico-card-background-color: var(--vv-panel);
+  --pico-card-box-shadow: var(--vv-shadow);
+  --pico-border-radius: var(--vv-radius-button);
+  --pico-code-background-color: var(--vv-page);
+  --pico-code-color: var(--vv-ink);
+}
