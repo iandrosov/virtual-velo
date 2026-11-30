@@ -4,7 +4,11 @@ This project will use the following high level technical stack, carried over fro
 2. Server-rendered pages using EJS templates in `views/` (`views/pages/` for pages, `views/partials/` for the shared header and nav), with static assets (images, CSS) served from `public/`
 3. Plain browser JavaScript as ES modules in `public/js/`, one per page, with no inline scripts and no front-end framework or build step. The server passes values to a page as `data-*` attributes on `<body>`, which the module reads from `document.body.dataset`
 4. Pico CSS, self-hosted in `public/vendor/` (no CDN), plus the app's own stylesheets in `public/stylesheets/`
-5. The Google Maps JavaScript API for the map and Street View panorama, loaded on demand by `public/js/maps-loader.js` with the key from the `MAP_API_KEY` environment variable
+5. The brand fonts from `docs/BRAND.md` (Instrument Sans, Instrument Serif, JetBrains Mono), all SIL Open Font License, self-hosted as `.woff2` files in `public/vendor/fonts/` with their `OFL.txt`, loaded with `@font-face`. Each `font-family` falls back to the system stack:
+   - sans: `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`
+   - serif: `ui-serif, Georgia, "Times New Roman", serif`
+   - mono: `ui-monospace, "SF Mono", Menlo, Consolas, monospace`
+6. The Google Maps JavaScript API for the map and Street View panorama, loaded on demand by `public/js/maps-loader.js` with the key from the `MAP_API_KEY` environment variable
 
 The ride works like this: the user picks a start point on the map (`/start`), then rides in a Street View panorama (`/bike?lat=..&long=..`). The server checks that `lat` and `long` are numbers in range and answers 400 if not. The browser keeps a WebSocket open to the server, using the `ws` library on the same HTTP server. Each pedal stroke from the bike-trainer reaches the server as `POST /forward`, and the server tells every connected browser to step the panorama to the next Street View link closest to the current heading. The browser sends its new position back over the WebSocket and saves the last position in `localStorage` so a ride can resume.
 
@@ -19,7 +23,7 @@ Configuration comes from environment variables, never from committed files:
 
 Prefer popular, well-supported libraries to custom code. Don't hand-roll what a mature library does well. Self-host third-party front-end assets in `public/vendor/` rather than loading them from a CDN; Google Maps is the only external script.
 
-The app runs locally, and is deployed to Heroku using the `Procfile` (`web: npm start`) and `app.json` for the Heroku Button.
+The app runs locally.
 
 Commands are npm scripts in `package.json` at the repo root, so they work the same on Mac, Linux and Windows:
 
