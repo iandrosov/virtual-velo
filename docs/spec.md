@@ -8,11 +8,11 @@ Items that need a decision or that the intent and stack leave open. Each has the
 
 | # | Concern | Choice in this spec |
 |---|---|---|
-| C1 | **`MAP_API_KEY` conflict.** `TECH_STACK.md` says the key is required for the map pages; `intent.md` says the app runs without it in development mode. The POC loader also sends `key=undefined` when the key is missing. | Key is optional. The loader leaves out the `key` parameter when there is none. Without a key, Google renders maps and Street View darkened or colour-inverted with a watermark (see `docs/mockups/split-view-map.png`), so the app shows a notice on Home. |
-| C2 | **"One documented command" for a non-technical user.** The real steps are: install Node 22, `npm install`, set `MAP_API_KEY`, `npm start`. Setting an env var differs on Mac, Linux and Windows (`export`, `set`, `$env:`), which is hard for a non-technical user. | Docs give `npm install` once, then `npm start`. `npm start` runs `node --env-file-if-exists=.env index.js` (Node 22.9+, no new dependency), so the key goes in a git-ignored `.env` file on every OS. `engines.node` becomes `>=22.9`. Real env vars still win. |
+| C1 | **`MAP_API_KEY` conflict.** `TECH_STACK.md` says the key is required for the map pages; `intent.md` says the app runs without it in development mode. The POC loader also sends `key=undefined` when the key is missing. | Key is optional. The loader leaves out the `key` parameter when there is none. Without a key, Google renders maps and Street View darkened or colour-inverted with a watermark (see `docs/mockups/split-view-map.png`), so the app shows a notice on Home. **Agreed 2026-11-30.** |
+| C2 | **"One documented command" for a non-technical user.** The real steps are: install Node 22, `npm install`, set `MAP_API_KEY`, `npm start`. Setting an env var differs on Mac, Linux and Windows (`export`, `set`, `$env:`), which is hard for a non-technical user. | **Decided 2026-11-30:** the MVP runs in Maps development mode by default. Docs give `npm install` once, then `npm start` (`node index.js`, Node 22). `MAP_API_KEY` is still read from a normal environment variable if set, but Home does not explain how to set it. A `.env` file (`node --env-file-if-exists=.env`, Node 22.9+) is deferred to a later production intent. |
 | C3 | **Resume after refresh conflicts with the URL.** `/bike?lat=..&long=..` carries the start point. A refresh reloads that start point and loses progress, unless something else wins. | After every step the page rewrites its own URL with `history.replaceState` to the current `lat`, `long`, `heading`. A refresh lands where the rider was. After an app restart, Home and Journey show **Continue last ride** built from `localStorage`. The URL always wins over `localStorage`, so picking a new start is never overridden. |
 | C4 | **Heading is in the intent but not in the POC.** The intent stores lat, long and heading; the POC stores lat and long only. | Store `{ lat, lng, heading }`. `/bike` accepts an optional `heading` (0 to 360); out of range or not a number is a 400. |
-| C5 | **Browser-to-server position messages have no consumer.** `TECH_STACK.md` says the browser sends its position back over the WebSocket. Nothing reads it in the MVP; the POC kept it in module globals and also had an unused `GET /locator`. | Drop both. The WebSocket is server-to-browser only, and the server ignores incoming messages. Bring it back when there is a feature that needs it (for example, group rides). Needs a one-line edit to `TECH_STACK.md` if agreed. |
+| C5 | **Browser-to-server position messages have no consumer.** `TECH_STACK.md` says the browser sends its position back over the WebSocket. Nothing reads it in the MVP; the POC kept it in module globals and also had an unused `GET /locator`. | Drop both. The WebSocket is server-to-browser only, and the server ignores incoming messages. Bring it back when there is a feature that needs it (for example, group rides). **Agreed 2026-11-30**; `TECH_STACK.md` updated. |
 | C6 | **Any device on the LAN can move the ride.** No auth on `POST /forward` and no origin check on the WebSocket. The server must listen on all interfaces so the ESP8266 can reach it. | Accepted for the MVP, as stated in the intent. The OS will ask to allow incoming connections the first time (macOS and Windows firewall); Home says so. Note: on public Wi-Fi anyone on the network can send `POST /forward`. |
 | C7 | **The device needs the laptop's address, and it is compiled into the firmware** (`serverName` in `TrailblazerBikeESP8266.ino`). The laptop's IP can change with DHCP. | Home shows the laptop's LAN address(es) and the full `/forward` URL, read from `os.networkInterfaces()`. Help text suggests a DHCP reservation on the router. |
 | C8 | **Arrow keys and clicks inside Street View.** The panorama has its own keyboard and click-to-go behaviour. Left on, it causes double turns, and moves that skip the step logic. | Set `keyboardShortcuts: false`, `clickToGo: false`, `linksControl: false` on the panorama. The app handles arrow keys at the document level. Drag-to-look stays on. |
@@ -23,7 +23,7 @@ Items that need a decision or that the intent and stack leave open. Each has the
 | C13 | **`google.maps.Marker` is deprecated** in favour of `AdvancedMarkerElement`, which needs a Map ID. | Keep `google.maps.Marker` for the MVP, so there is no Map ID to set up. Migrate later. |
 | C14 | **Front-end logic has no tests.** `TECH_STACK.md` covers server tests only, but the step choice, heading maths and position parsing are where bugs will be. | Put pure functions in `public/js/ride-logic.js` (no DOM, no Maps). `test.js` imports it with dynamic `import()` and tests it with the built-in runner. No new dependency. |
 | C15 | **Several tabs or browsers on the Ride page all move.** `POST /forward` goes to every connected browser. | Accepted. Each tab keeps its own ride. |
-| C16 | **`v-velo-logo.png` and `okoy-ride-right.png` look like the same image** (same size, 4776 bytes). | Use `v-velo-logo.png` in the header and on Home. Use the `okoy-ride-*` images for the rider marker only. Check the files are what you intended. |
+| C16 | **`v-velo-logo.png` and `okoy-ride-right.png` look like the same image** (same size, 4776 bytes). | Use `v-velo-logo.png` in the header and on Home. Use the `okoy-ride-*` images for the rider marker only. **Confirmed 2026-11-30:** the two files being identical is intentional for the MVP. |
 
 ## Scope
 
@@ -39,9 +39,9 @@ Not in the MVP (from the intent): sign-in, accounts, several users, saved rides,
 
 | ID | Requirement | SC |
 |---|---|---|
-| R1 | `npm install` then `npm start` starts the server on `PORT` (default 3000) on Mac, Linux and Windows with Node 22.9 or later. | 1 |
-| R2 | The server reads `MAP_API_KEY` and `PORT` from the environment, or from a git-ignored `.env` file at the repo root. `.env` is listed in `.gitignore`. | 1 |
-| R3 | Without `MAP_API_KEY` the app runs, the map pages load Google Maps in development mode, and Home shows a notice explaining the watermark and how to add a key. | 1 |
+| R1 | `npm install` then `npm start` starts the server on `PORT` (default 3000) on Mac, Linux and Windows with Node 22 or later. | 1 |
+| R2 | The server reads `MAP_API_KEY` and `PORT` from the environment. No `.env` file in the MVP (C2). | 1 |
+| R3 | Without `MAP_API_KEY` the app runs, the map pages load Google Maps in development mode, and Home shows a notice explaining the watermark. | 1 |
 | R4 | The server logs one line on start: the local URL and the LAN `/forward` URL(s). | 1, 4 |
 | R5 | `npm test` runs `test.js` and needs nothing else running. | — |
 
@@ -136,8 +136,7 @@ sequenceDiagram
 ```text
 index.js                    server: routes, input checks, WebSocket, LAN addresses
 test.js                     server tests + ride-logic tests
-package.json                start, test scripts; deps: express 4, ejs 3, ws 8
-.env                        (git-ignored) MAP_API_KEY, PORT
+package.json                start, test scripts; deps: express 4, ejs 3, ws 8; dev: @playwright/test
 views/partials/head.ejs     <head>: fonts, Pico, app CSS
 views/partials/header.ejs   logo, nav
 views/pages/home.ejs
@@ -150,7 +149,7 @@ public/js/home.js
 public/js/journey.js
 public/js/ride.js
 public/js/presets.js        the three POC presets
-public/home-photo.jpg       owner-provided photo for the Home hero card
+public/bike-rest.jpg        owner-provided photo for the Home hero card
 public/stylesheets/fonts.css
 public/stylesheets/brand.css   tokens + Pico overrides
 public/stylesheets/app.css     layout per page
@@ -223,7 +222,7 @@ Follows `docs/BRAND.md`. Light mode only, desktop and laptop widths (1280 px and
 
 **Mockup B, Docked** (`docs/mockups/mockup-b-docked.html`, `.png`), chosen 2026-11-30 because it matches the owner's vision for the design. The Home and Journey sections below follow it.
 
-- Home: the mini map in the hero card is replaced by the owner's own photo (`public/home-photo.jpg`, to be provided).
+- Home: the mini map in the hero card is replaced by the owner's own photo (`public/bike-rest.jpg`, 1048 × 767), shown uncropped. See `docs/mockups/mockup-b-docked-photo.html`, `.png`.
 - Journey: the docked sidebar has room for more items later (more presets, search, filters) without redoing the layout.
 - Mockups A (`mockup-a-classic`) and C (`mockup-c-map-first`) are kept in `docs/mockups/` for reference only.
 
@@ -300,7 +299,7 @@ White panel bar, full width, 64 px tall: logo (32 px) and the word "Virtual-Velo
 ```
 
 - Hero: two columns, text left (about 55%), hero card right. The tagline sits above the h1 in Instrument Serif, Sea Green ink. Only **Start a ride** sits under the text.
-- Hero card: white panel, photo on top filling the card width (about 220 px tall, `object-fit: cover`, rounded top corners), then a **Your last ride** row with the coordinates and heading in mono and a primary **Continue last ride** button. With no valid last position (R9), the card shows the photo only.
+- Hero card: white panel, photo on top filling the card width (full card width at its natural aspect ratio, about 383 px tall at 1280 px, uncropped, rounded top corners), then a **Your last ride** row with the coordinates and heading in mono and a primary **Continue last ride** button. With no valid last position (R9), the card shows the photo only.
 - Steps: one white panel holding the three steps in a row, joined by short Sea Mist connector lines. Each step has a number badge in Sea Green, Marigold, Coral, in that order, per the brand rule for three things side by side.
 - Address panel: one row per LAN address on a page-coloured fill, mono URL and a **Copy** button (`navigator.clipboard.writeText`). Under it, "Test without the board" and the `curl` command in a Midnight block with Sea Mist mono text.
 - No-key notice (R3): not in mockup B. It goes full width between the hero and the steps panel, as a soft Marigold tint (`#FFF3D6`) rounded panel with a Marigold `!` badge, as in mockup A.
@@ -372,7 +371,7 @@ Plain English, short, no exclamation marks.
 - Step 2, **Pick a start**: "Choose one of the suggested places, or click any road on the map."
 - Step 3, **Ride**: "Pedal to move forward. Use the arrow keys or drag the view to turn."
 - Device address panel title: **Address for your sensor board**. Under it: "Set this in the board's code, then restart the board." Above the command: "Test without the board".
-- No-key notice: "No Google Maps key is set, so maps show a 'for development purposes only' watermark. Add `MAP_API_KEY` to a `.env` file and restart."
+- No-key notice: "No Google Maps key is set, so maps show a 'for development purposes only' watermark."
 - Troubleshooting:
   - "Pedalling does nothing: check the board and this computer are on the same Wi-Fi, and allow incoming connections if your computer asks."
   - "The address changed: your router gave this computer a new address. Update the board, or reserve the address in your router settings."
