@@ -1,0 +1,379 @@
+# Spec: the Virtual-Velo MVP
+
+Source: `docs/intent.md`. Stack: `docs/TECH_STACK.md`. Look and feel: `docs/BRAND.md`. Code is migrated from the `trailblazer-bike-web` POC (`../trailblazer-bike-web`, commit `c455cc5`).
+
+## Concerns
+
+Items that need a decision or that the intent and stack leave open. Each has the choice this spec makes, so work can start; change the spec if you disagree.
+
+| # | Concern | Choice in this spec |
+|---|---|---|
+| C1 | **`MAP_API_KEY` conflict.** `TECH_STACK.md` says the key is required for the map pages; `intent.md` says the app runs without it in development mode. The POC loader also sends `key=undefined` when the key is missing. | Key is optional. The loader leaves out the `key` parameter when there is none. Without a key, Google renders maps and Street View darkened or colour-inverted with a watermark (see `docs/mockups/split-view-map.png`), so the app shows a notice on Home. |
+| C2 | **"One documented command" for a non-technical user.** The real steps are: install Node 22, `npm install`, set `MAP_API_KEY`, `npm start`. Setting an env var differs on Mac, Linux and Windows (`export`, `set`, `$env:`), which is hard for a non-technical user. | Docs give `npm install` once, then `npm start`. `npm start` runs `node --env-file-if-exists=.env index.js` (Node 22.9+, no new dependency), so the key goes in a git-ignored `.env` file on every OS. `engines.node` becomes `>=22.9`. Real env vars still win. |
+| C3 | **Resume after refresh conflicts with the URL.** `/bike?lat=..&long=..` carries the start point. A refresh reloads that start point and loses progress, unless something else wins. | After every step the page rewrites its own URL with `history.replaceState` to the current `lat`, `long`, `heading`. A refresh lands where the rider was. After an app restart, Home and Journey show **Continue last ride** built from `localStorage`. The URL always wins over `localStorage`, so picking a new start is never overridden. |
+| C4 | **Heading is in the intent but not in the POC.** The intent stores lat, long and heading; the POC stores lat and long only. | Store `{ lat, lng, heading }`. `/bike` accepts an optional `heading` (0 to 360); out of range or not a number is a 400. |
+| C5 | **Browser-to-server position messages have no consumer.** `TECH_STACK.md` says the browser sends its position back over the WebSocket. Nothing reads it in the MVP; the POC kept it in module globals and also had an unused `GET /locator`. | Drop both. The WebSocket is server-to-browser only, and the server ignores incoming messages. Bring it back when there is a feature that needs it (for example, group rides). Needs a one-line edit to `TECH_STACK.md` if agreed. |
+| C6 | **Any device on the LAN can move the ride.** No auth on `POST /forward` and no origin check on the WebSocket. The server must listen on all interfaces so the ESP8266 can reach it. | Accepted for the MVP, as stated in the intent. The OS will ask to allow incoming connections the first time (macOS and Windows firewall); Home says so. Note: on public Wi-Fi anyone on the network can send `POST /forward`. |
+| C7 | **The device needs the laptop's address, and it is compiled into the firmware** (`serverName` in `TrailblazerBikeESP8266.ino`). The laptop's IP can change with DHCP. | Home shows the laptop's LAN address(es) and the full `/forward` URL, read from `os.networkInterfaces()`. Help text suggests a DHCP reservation on the router. |
+| C8 | **Arrow keys and clicks inside Street View.** The panorama has its own keyboard and click-to-go behaviour. Left on, it causes double turns, and moves that skip the step logic. | Set `keyboardShortcuts: false`, `clickToGo: false`, `linksControl: false` on the panorama. The app handles arrow keys at the document level. Drag-to-look stays on. |
+| C9 | **Pedal events can arrive faster than panoramas load.** At 60 to 90 rpm a pedal event comes about once a second; `setPano` resolves asynchronously and can take longer on a slow connection. The POC drops nothing and has no guard, so steps can overlap. | One step in flight at a time, plus at most one queued step. Events past that are dropped. A step that gets no `position_changed` within 3 s is treated as finished. Latency target is still open (intent, open questions). |
+| C10 | **Dead ends.** With no Street View link from the current panorama, a pedal stroke does nothing, and the intent says movement is the only feedback. | Show a short notice on the panorama: "No road ahead. Turn to find one." It hides after the next successful step. |
+| C11 | **Elapsed time and distance are not fully defined.** When does the clock start, does it pause, what units? | Clock starts on the first forward step of the page load, never pauses, and resets on page load (the intent does not persist it). Distance is in kilometres, summed from step-to-step distances. Miles come later. |
+| C12 | **Brand colours fail contrast for small text.** White on Cerulean is 3.96:1 and white on Raspberry is 3.62:1, below WCAG AA 4.5:1. Sea Green and Marigold on white are below 2:1 (the brand already says to darken these). | Use brand colours as fills with the brand's text colour. For small text on light backgrounds, use the darkened ink tokens in [Colour tokens](#colour-tokens) (all 4.5:1 or better on white). |
+| C13 | **`google.maps.Marker` is deprecated** in favour of `AdvancedMarkerElement`, which needs a Map ID. | Keep `google.maps.Marker` for the MVP, so there is no Map ID to set up. Migrate later. |
+| C14 | **Front-end logic has no tests.** `TECH_STACK.md` covers server tests only, but the step choice, heading maths and position parsing are where bugs will be. | Put pure functions in `public/js/ride-logic.js` (no DOM, no Maps). `test.js` imports it with dynamic `import()` and tests it with the built-in runner. No new dependency. |
+| C15 | **Several tabs or browsers on the Ride page all move.** `POST /forward` goes to every connected browser. | Accepted. Each tab keeps its own ride. |
+| C16 | **`v-velo-logo.png` and `okoy-ride-right.png` look like the same image** (same size, 4776 bytes). | Use `v-velo-logo.png` in the header and on Home. Use the `okoy-ride-*` images for the rider marker only. Check the files are what you intended. |
+
+## Scope
+
+In the MVP: Home, Journey and Ride pages; forward and steering by on-screen buttons, keyboard and panorama drag; `POST /forward` from the device; rider marker on the map; distance and elapsed time; resume from the last position.
+
+Not in the MVP (from the intent): sign-in, accounts, several users, saved rides, route history, group rides, import or export, device auth or pairing, dark mode, mobile layout, Safari and Firefox.
+
+## Requirements
+
+`R` numbers map to the intent's success criteria (`SC`).
+
+### Running the app
+
+| ID | Requirement | SC |
+|---|---|---|
+| R1 | `npm install` then `npm start` starts the server on `PORT` (default 3000) on Mac, Linux and Windows with Node 22.9 or later. | 1 |
+| R2 | The server reads `MAP_API_KEY` and `PORT` from the environment, or from a git-ignored `.env` file at the repo root. `.env` is listed in `.gitignore`. | 1 |
+| R3 | Without `MAP_API_KEY` the app runs, the map pages load Google Maps in development mode, and Home shows a notice explaining the watermark and how to add a key. | 1 |
+| R4 | The server logs one line on start: the local URL and the LAN `/forward` URL(s). | 1, 4 |
+| R5 | `npm test` runs `test.js` and needs nothing else running. | — |
+
+### Home (`GET /`)
+
+| ID | Requirement | SC |
+|---|---|---|
+| R6 | Shows the logo, a one-line description, and a **Start a ride** button to Journey. | 1 |
+| R7 | Shows three setup steps side by side: set up the trainer, pick a start, ride. | 1 |
+| R8 | Shows the device address: each LAN IPv4 address as `http://<ip>:<port>/forward`, and a `curl -X POST` test command. | 4 |
+| R9 | Shows **Continue last ride** when `localStorage` holds a valid last position. | 7 |
+| R10 | Has a short troubleshooting list and links (see [Home copy](#home)). | 1 |
+
+### Journey (`GET /start`)
+
+| ID | Requirement | SC |
+|---|---|---|
+| R11 | Shows a map with the three presets from the POC as numbered markers. | 2 |
+| R12 | On open, fits the bounds to all presets plus the user's location if geolocation is granted. If denied, unavailable or slower than 5 s, fits the presets only. The user's location shows as a distinct marker. | 2 |
+| R13 | Clicking a preset opens a card with its name and a **Start ride** button. | 2 |
+| R14 | Clicking the map checks Street View coverage within 50 m (`StreetViewService.getPanorama`, outdoor source). With coverage, a card offers **Start ride here**, using the snapped panorama position. Without, the card says "No Street View here. Try a road nearby." | 2 |
+| R15 | A side panel lists the presets (clicking one pans to it and opens its card), shows **Continue last ride** if saved, and says "Or click any road on the map." | 2, 7 |
+| R16 | Start links open `/bike?lat=..&long=..` in the same tab. | 2 |
+
+### Ride (`GET /bike?lat=..&long=..[&heading=..]`)
+
+| ID | Requirement | SC |
+|---|---|---|
+| R17 | The server answers 400 when `lat` is not a number in [-90, 90], `long` not in [-180, 180], or `heading`, if present, not in [0, 360]. | — |
+| R18 | Split view: navigation map on the left (one third), Street View panorama on the right (two thirds), filling the window below the header. | 3 |
+| R19 | **Forward** (button, Up arrow, or `POST /forward`) steps to the panorama link whose heading is closest to the current view heading, then faces along that link. | 3, 4 |
+| R20 | **Left** and **Right** (buttons, Left/Right arrows) turn the view 15 degrees. Holding a key repeats. Dragging the panorama also turns. | 3 |
+| R21 | Steps follow the one-in-flight, one-queued rule in C9. | 4 |
+| R22 | At a dead end, show the notice in C10. | 3, 4 |
+| R23 | The rider marker follows every panorama position change, faces left or right to match the heading (`okoy-ride-left.png` for headings 180 to 360, else `okoy-ride-right.png`), and the map pans to keep it in view. | 5 |
+| R24 | A stats panel shows distance (km, 2 decimals) and elapsed time (`m:ss`, `h:mm:ss` past an hour), per C11. | 6 |
+| R25 | After each step: save `{ lat, lng, heading }` to `localStorage` and rewrite the URL, per C3. Heading changes from turning or dragging are saved too, debounced to 500 ms. | 7 |
+| R26 | When the WebSocket closes, reconnect with backoff (1 s, doubling, max 10 s). On-screen and keyboard controls keep working meanwhile. | 4 |
+| R27 | With no heading in the URL, face along the first link of the starting panorama. | 3 |
+
+### Device (`POST /forward`)
+
+| ID | Requirement | SC |
+|---|---|---|
+| R28 | Accepts any body (the firmware sends the text `forward`), sends `{"type":"forward"}` to every open WebSocket, and answers 204. | 4 |
+| R29 | No auth, no rate limit (C6, C9). | 4 |
+
+## Design
+
+### Architecture
+
+```mermaid
+flowchart LR
+  Trainer[Bike-trainer] --> ESP[ESP8266 NodeMCU]
+  ESP -- "POST /forward" --> Server
+  subgraph Laptop
+    Server["Express + ws<br/>index.js"]
+    subgraph Chrome
+      Home["/ Home"]
+      Journey["/start Journey"]
+      Ride["/bike Ride"]
+      LS[(localStorage)]
+    end
+  end
+  Server -- "WebSocket {type: forward}" --> Ride
+  Ride -- "save {lat,lng,heading}" --> LS
+  LS -- "Continue last ride" --> Home
+  LS -- "Continue last ride" --> Journey
+  Journey & Ride -- "Maps JS API" --> Google[(Google Maps)]
+```
+
+### Forward step
+
+```mermaid
+sequenceDiagram
+  participant D as ESP8266
+  participant S as Server
+  participant R as Ride page
+  participant G as Street View
+  D->>S: POST /forward
+  S-->>D: 204
+  S->>R: {"type":"forward"}
+  R->>R: queue step (drop if one in flight and one queued)
+  R->>G: getLinks(), pick closest to heading
+  R->>G: setPano(link.pano), setPov(link.heading)
+  G-->>R: position_changed
+  R->>R: add distance, move marker, save position, replaceState
+```
+
+### Files
+
+```text
+index.js                    server: routes, input checks, WebSocket, LAN addresses
+test.js                     server tests + ride-logic tests
+package.json                start, test scripts; deps: express 4, ejs 3, ws 8
+.env                        (git-ignored) MAP_API_KEY, PORT
+views/partials/head.ejs     <head>: fonts, Pico, app CSS
+views/partials/header.ejs   logo, nav
+views/pages/home.ejs
+views/pages/journey.ejs
+views/pages/ride.ejs
+public/js/maps-loader.js    loads Maps JS (optional key, libraries=geometry)
+public/js/ride-logic.js     pure functions, no DOM, no Maps
+public/js/last-position.js  read/write localStorage, build Continue link
+public/js/home.js
+public/js/journey.js
+public/js/ride.js
+public/js/presets.js        the three POC presets
+public/stylesheets/fonts.css
+public/stylesheets/brand.css   tokens + Pico overrides
+public/stylesheets/app.css     layout per page
+public/vendor/pico.min.css  self-hosted, classless-off, version pinned
+```
+
+Page names change from the POC (`index`, `startmap`, `bikemap`) to `home`, `journey`, `ride` to match the intent. URLs stay `/`, `/start`, `/bike` so existing bookmarks and the firmware keep working.
+
+### Server (`index.js`)
+
+| Route | Behaviour |
+|---|---|
+| `GET /` | Render `home` with `data-lan-urls` (JSON array of `/forward` URLs) and `data-has-key`. |
+| `GET /start` | Render `journey` with `data-maps-key`. |
+| `GET /bike` | Validate `lat`, `long`, optional `heading` (R17). Render `ride` with `data-maps-key`, `data-lat`, `data-lng`, `data-heading` (empty if absent). |
+| `POST /forward` | R28. |
+| static | `public/`. |
+
+- Keep `parseCoordinate` from the POC and generalise it to `parseNumberInRange(value, min, max)`.
+- LAN addresses: non-internal IPv4 entries from `os.networkInterfaces()`, computed per request (cheap, and picks up network changes).
+- Export the started server (or a `start(port)` function) so `test.js` can start it on its own port.
+- WebSocket: `new WebSocketServer({ server })` from `ws` 8. No message handler (C5). Broadcast with `JSON.stringify({ type: 'forward' })` to clients whose `readyState` is `OPEN`.
+- `ws` moves from 7 to 8: the named export changes from `Server` to `WebSocketServer`.
+
+### Client modules
+
+**`maps-loader.js`**: as in the POC, plus: add `key` only when set; add `libraries=geometry`; resolve once if called twice.
+
+**`ride-logic.js`** (pure, unit-tested):
+
+| Function | Purpose |
+|---|---|
+| `headingDelta(a, b)` | Smallest angle between two headings, 0 to 180 (from POC). |
+| `normalizeHeading(h)` | Wrap to [0, 360). |
+| `pickNextLink(links, heading)` | Link with the smallest `headingDelta`, or `null` when none. |
+| `turn(heading, degrees)` | `normalizeHeading(heading + degrees)`. |
+| `riderImageFor(heading)` | Left or right rider image (R23). |
+| `formatDistance(metres)` | `"1.23 km"`. |
+| `formatElapsed(ms)` | `"4:05"`, `"1:04:05"`. |
+| `parseLastPosition(json)` | Return `{ lat, lng, heading }` or `null` for anything invalid. |
+| `createStepQueue(step, timeoutMs)` | One in flight, one queued (C9). |
+
+**`last-position.js`**: `localStorage` key `virtualVelo.lastPosition`, value `{"lat":..,"lng":..,"heading":..}`. The POC keys `currentlat` and `currentlong` are not migrated. `continueUrl()` returns `/bike?lat=..&long=..&heading=..` or `null`.
+
+**`ride.js`**:
+
+- Panorama options: `position`, `pov: { heading, pitch: 0 }`, `zoom: 1`, `keyboardShortcuts: false`, `clickToGo: false`, `linksControl: false`, `addressControl: true`, `motionTracking: false`, `fullscreenControl: false`.
+- Map options: `zoom: 16`, `streetViewControl: false`, `mapTypeControl: false`, `fullscreenControl: false`, zoom control right-centre.
+- Distance: on `position_changed` after a step, add `google.maps.geometry.spherical.computeDistanceBetween(previous, current)`. The first position of the page load adds nothing.
+- Timer: `setInterval` at 1 s updates the display from `Date.now() - startedAt`, after the first step.
+- Keyboard: `keydown` on `document`, ignored when focus is in a text input. Up = forward, Left/Right = turn. `preventDefault` to stop page scroll.
+
+**`journey.js`**: presets from `presets.js`; geolocation via `navigator.geolocation.getCurrentPosition` with a 5 s timeout; one shared `InfoWindow`; card HTML built with DOM APIs and `textContent` (no string-built HTML with coordinates, unlike the POC).
+
+### Presets (from the POC)
+
+| # | Name | Lat | Long |
+|---|---|---|---|
+| 1 | Shido JR | `34.322007` | `134.173110` |
+| 2 | Okushi Oda | `34.359598` | `134.214579` |
+| 3 | Shioya Station | `34.33584261463387` | `134.1553317401958` |
+
+All three are in Sanuki and Takamatsu, Kagawa, Japan. The intent allows 3 to 5; the MVP ships these 3.
+
+## Visual design
+
+Follows `docs/BRAND.md`. Light mode only, desktop and laptop widths (1280 px and up is the design target; nothing breaks down to 1024 px).
+
+### Colour tokens
+
+Defined in `brand.css` as CSS custom properties, then mapped onto Pico's variables (`--pico-primary-background`, `--pico-color`, and so on) so Pico components pick up the brand.
+
+| Token | Value | Use | Contrast |
+|---|---|---|---|
+| `--vv-page` | `#F0F4F5` | page background | |
+| `--vv-panel` | `#FFFFFF` | panels, cards, header | |
+| `--vv-ink` | `#073B4C` Midnight | body text, headings | 10.9:1 on page |
+| `--vv-sea-green` | `#06D6A0` | primary button fill, active nav, step 1 | Midnight on it 6.4:1 |
+| `--vv-marigold` | `#FFC145` | step 2, notices | Midnight on it 7.5:1 |
+| `--vv-coral` | `#F78C6B` | step 3 | Midnight on it 5.1:1 |
+| `--vv-cerulean` | `#118AB2` | info fills, links on large text | white on it 3.96:1, large text only |
+| `--vv-raspberry` | `#EF476F` | alert fills, dead-end notice | white on it 3.62:1, large text only |
+| `--vv-sea-green-ink` | `#037A5A` | small Sea Green text on white | 5.3:1 |
+| `--vv-marigold-ink` | `#8A5D00` | small Marigold text on white | 5.8:1 |
+| `--vv-cerulean-ink` | `#0E7396` | links, small info text | 5.4:1 |
+| `--vv-raspberry-ink` | `#C9244D` | small alert text, or alert fill with white text | 5.5:1 |
+
+The darkened values are this spec's proposal for BRAND.md's "darken them for small text" rule.
+
+### Type
+
+| Use | Font | Size / weight |
+|---|---|---|
+| Body, labels, buttons | Instrument Sans | 16 px / 400, buttons 600 |
+| Headings | Instrument Sans | h1 40 px / 600, h2 24 px / 600 |
+| Tagline on Home | Instrument Serif | 28 px / 400 italic |
+| Stats, coordinates, URLs, commands | JetBrains Mono | stats 28 px / 500, inline 14 px / 400 |
+
+`fonts.css` declares the six `@font-face` rules from `public/vendor/fonts/` with `font-display: swap` and the fallback stacks from `TECH_STACK.md`.
+
+### Surfaces and shape
+
+- Panels and cards: white, `border-radius: 12px`, no border, a soft shadow (`0 1px 3px rgb(7 59 76 / 0.08)`). No one-edge borders, no rule line under the header.
+- Buttons: `border-radius: 8px`. Primary = Sea Green fill, Midnight text. Secondary = white fill, Midnight text.
+- Overlays on the map and panorama use the same white panel style so they read as one system.
+- No gradients.
+
+### Header (all pages)
+
+White panel bar, full width, 64 px tall: logo (32 px) and the word "Virtual-Velo" on the left; nav on the right: **Home**, **Journey**. Active item is a Sea Green pill with Midnight text.
+
+### Home
+
+```text
++--------------------------------------------------------------+
+| [logo] Virtual-Velo                         [Home] [Journey] |
++--------------------------------------------------------------+
+|                                                              |
+|   Ride anywhere from home.            (Instrument Serif)     |
+|   Pedal your home trainer and roll through Street View       |
+|   anywhere in the world.                                     |
+|   [ Start a ride ]  [ Continue last ride ]                   |
+|                                                              |
+|  +--Sea Green-----+  +--Marigold------+  +--Coral---------+  |
+|  | 1 Set up your  |  | 2 Pick a start |  | 3 Ride         |  |
+|  |   trainer      |  |                |  |                |  |
+|  +----------------+  +----------------+  +----------------+  |
+|                                                              |
+|  +--Device address------------------------------------------+|
+|  | http://192.168.1.20:3000/forward                  (mono) ||
+|  | Test it: curl -X POST http://localhost:3000/forward      ||
+|  +----------------------------------------------------------+|
+|  +--Troubleshooting---------+  +--Links-------------------+  |
+|  +--------------------------+  +--------------------------+  |
++--------------------------------------------------------------+
+```
+
+The three step cards carry a coloured number badge (Sea Green, Marigold, Coral) on a white card, in that order, per the brand rule for three things side by side.
+
+### Journey
+
+```text
++--------------------------------------------------------------+
+| header                                                       |
++--------------------------------------------------------------+
+| +--panel-----------+                                         |
+| | Pick a start     |            full-height map              |
+| | 1 Shido JR       |         (1) (2) (3) markers             |
+| | 2 Okushi Oda     |         (o) your location               |
+| | 3 Shioya Station |                                         |
+| | Continue last    |                                         |
+| | ride             |                                         |
+| | Or click any     |                                         |
+| | road on the map. |                                         |
+| +------------------+                                         |
++--------------------------------------------------------------+
+```
+
+Preset markers: Sea Green circle symbol, Midnight number label. User location: Cerulean dot with white ring.
+
+### Ride
+
+```text
++--------------------------------------------------------------+
+| header                                                       |
++------------------+-------------------------------------------+
+| +--stats-------+ |                                           |
+| | Distance     | |                                           |
+| | 1.23 km      | |          Street View panorama             |
+| | Time  4:05   | |                                           |
+| +--------------+ |   [No road ahead. Turn to find one.]      |
+|                  |                                           |
+|   map + rider    |                                           |
+|                  |         +--controls--------------+        |
+|                  |         |  [ < ]  [ Forward ]  [ > ] |     |
+|                  |         +------------------------+        |
++------------------+-------------------------------------------+
+```
+
+- Controls: 56 px tall, Forward is primary, Left and Right are secondary. `aria-label`s: "Turn left", "Forward", "Turn right".
+- Stats numbers in JetBrains Mono, labels in Instrument Sans.
+- Dead-end notice: Raspberry-ink fill, white text, centred top of the panorama, `role="status"`.
+
+### Copy
+
+Plain English, short, no exclamation marks.
+
+#### Home
+
+- Title: "Ride anywhere from home."
+- Lead: "Pedal your home trainer and roll through Street View, anywhere in the world."
+- Step 1, **Set up your trainer**: "Connect the sensor board to your trainer and set it to the address below. Keep this computer and the board on the same Wi-Fi."
+- Step 2, **Pick a start**: "Choose one of the suggested places, or click any road on the map."
+- Step 3, **Ride**: "Pedal to move forward. Use the arrow keys or drag the view to turn."
+- Device address panel title: **Address for your sensor board**.
+- No-key notice: "No Google Maps key is set, so maps show a 'for development purposes only' watermark. Add `MAP_API_KEY` to a `.env` file and restart."
+- Troubleshooting:
+  - "Pedalling does nothing: check the board and this computer are on the same Wi-Fi, and allow incoming connections if your computer asks."
+  - "The address changed: your router gave this computer a new address. Update the board, or reserve the address in your router settings."
+  - "The view doesn't move on a road: there may be no Street View there. Turn, or pick another start."
+- Links: Get a Google Maps API key; Sensor board code (`trailblazer-bike-esp8266`); Install Node.js.
+
+## Testing
+
+`test.js`, built-in runner, `node:assert`, `ws` client. Starts the server on a free port.
+
+| Area | Cases |
+|---|---|
+| Routes | `GET /`, `/start` return 200 and HTML; `GET /bike` valid returns 200 with `data-lat`, `data-lng`. |
+| Input checks | `/bike` 400 for missing, empty, non-numeric, out-of-range `lat`/`long`; `heading` absent ok, 0 and 360 ok, -1, 361, `abc` 400. |
+| Forward | `POST /forward` returns 204; two WebSocket clients each receive `{"type":"forward"}`; works with no clients connected; a client sending garbage does not crash the server. |
+| No key | With `MAP_API_KEY` unset, `/start` and `/bike` return 200. |
+| `ride-logic.js` | `headingDelta` wrap-around (350 vs 10 = 20); `pickNextLink` picks closest and returns `null` for empty; `turn` wraps; `riderImageFor` at 0, 179, 180, 359; `formatElapsed` at 0, 59 s, 1 h; `parseLastPosition` rejects bad JSON, missing fields, out-of-range values; step queue drops the third event and releases after the timeout. |
+
+Manual check in Chrome, per success criterion, recorded in `docs/STATUS.md` when done.
+
+## Acceptance
+
+| SC | Covered by |
+|---|---|
+| 1 Start with one command, land on Home | R1 to R6, R10 |
+| 2 Presets, own location, pick or drop a pin | R11 to R16 |
+| 3 Forward and turn by buttons, keys, drag | R18 to R20, R22, R27 |
+| 4 Pedal event moves forward | R8, R19, R21, R26, R28 |
+| 5 Rider icon follows position | R23 |
+| 6 Distance and elapsed time | R24 |
+| 7 Resume after refresh or restart | R9, R15, R25 |

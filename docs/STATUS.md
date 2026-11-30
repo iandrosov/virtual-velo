@@ -6,9 +6,10 @@
 - `docs/TECH_STACK.md`: stack, carried over from the `trailblazer-bike-web` prototype (updated for Pico CSS, ES-module page scripts, `/bike` input checks)
 
 - `public/vendor/fonts/`: self-hosted brand fonts (latin subset, `.woff2`, Fontsource 5.3.0) with each font's `OFL.txt`
+- `docs/spec.md`: MVP requirements and design, with open concerns at the top (awaiting review)
 
 ## How to run
 
-To run teh app locally using Node.
+To run the app locally using Node.
 npm install
 npm start
