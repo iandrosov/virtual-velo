@@ -1,0 +1,33 @@
+This project will use the following high level technical stack, carried over from the `trailblazer-bike-web` prototype:
+
+1. Node.js 22 LTS (22 or later works) for the server, using Express 4, with `index.js` as the entry point at the repo root
+2. Server-rendered pages using EJS templates in `views/` (`views/pages/` for pages, `views/partials/` for the shared header and nav), with static assets (images, CSS) served from `public/`
+3. Plain browser JavaScript as ES modules in `public/js/`, one per page, with no inline scripts and no front-end framework or build step. The server passes values to a page as `data-*` attributes on `<body>`, which the module reads from `document.body.dataset`
+4. Pico CSS, self-hosted in `public/vendor/` (no CDN), plus the app's own stylesheets in `public/stylesheets/`
+5. The Google Maps JavaScript API for the map and Street View panorama, loaded on demand by `public/js/maps-loader.js` with the key from the `MAP_API_KEY` environment variable
+
+The ride works like this: the user picks a start point on the map (`/start`), then rides in a Street View panorama (`/bike?lat=..&long=..`). The server checks that `lat` and `long` are numbers in range and answers 400 if not. The browser keeps a WebSocket open to the server, using the `ws` library on the same HTTP server. Each pedal stroke from the bike-trainer reaches the server as `POST /forward`, and the server tells every connected browser to step the panorama to the next Street View link closest to the current heading. The browser sends its new position back over the WebSocket and saves the last position in `localStorage` so a ride can resume.
+
+The bike-trainer connects through a separate IoT device, an ESP8266 NodeMCU board (see the `trailblazer-bike-esp8266` repo), which calls `POST /forward` over HTTP. For local testing without the device, `curl -X POST http://localhost:3000/forward` does the same.
+
+There is no database for now. Ride state lives in the browser.
+
+Configuration comes from environment variables, never from committed files:
+
+- `PORT`, the HTTP port, defaults to 3000
+- `MAP_API_KEY`, the Google Maps API key, required for the map pages
+
+Prefer popular, well-supported libraries to custom code. Don't hand-roll what a mature library does well. Self-host third-party front-end assets in `public/vendor/` rather than loading them from a CDN; Google Maps is the only external script.
+
+The app runs locally, and is deployed to Heroku using the `Procfile` (`web: npm start`) and `app.json` for the Heroku Button.
+
+Commands are npm scripts in `package.json` at the repo root, so they work the same on Mac, Linux and Windows:
+
+- `npm start` starts the server
+- `npm test` runs all the tests and fails if any test fails
+
+`docs/STATUS.md` says how to run the app.
+
+Testing will cover:
+
+1. Server tests in `test.js` using the built-in Node.js test runner (`node --test`) and `node:assert`, covering the HTTP routes, input checks and the WebSocket, with the `ws` client. They start the server themselves on their own port, so `npm test` needs nothing else running.
