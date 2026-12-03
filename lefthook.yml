@@ -1,0 +1,16 @@
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format-ejs
+      glob: 'views/**/*.ejs'
+      run: npx eslint --fix {staged_files}
+      stage_fixed: true
+    - name: lint
+      run: npm run lint
+    - name: types
+      run: npm run typecheck
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --no-banner --redact

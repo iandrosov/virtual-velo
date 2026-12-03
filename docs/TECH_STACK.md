@@ -46,4 +46,5 @@ Code checks, run by `npm run check` (details in `docs/spec.md`, Checks):
 1. Prettier for formatting; ESLint with `@eslint/js`, `eslint-plugin-n` and `@html-eslint` (HTML and accessibility rules on the EJS templates), and a maximum cyclomatic complexity of 15 per function
 2. TypeScript `tsc` in `checkJs` strict mode for type checking the plain JavaScript, with types written as JSDoc
 3. gitleaks (installed separately, for example `brew install gitleaks`) for secrets
-4. No Python yet, so no `ruff`; when Python is added, use `ruff format`, `ruff check` and C901 with a maximum of 15
+4. lefthook (dev dependency) for the git pre-commit hook, installed by `npm install`
+5. No Python yet, so no `ruff`; when Python is added, use `ruff format`, `ruff check` and C901 with a maximum of 15

@@ -70,6 +70,12 @@ Known: Google logs `NoApiKeys`, `ApiProjectMapError` and a `google.maps.Marker` 
 | --------------- | ---------------------------------------------------------------------------------------- |
 | `npm run check` | pass: format, lint, types, no leaks, 23/23 unit (93.8% lines, 91.0% branches), 30/30 e2e |
 
+### Hooks (2026-12-03)
+
+- lefthook pre-commit (`lefthook.yml`): format staged files and re-stage, then lint, types, gitleaks on staged changes; no tests
+- Claude Code hooks in `.claude/settings.json`: `Stop` runs `npm run check:quick` and blocks once on failure; `PreToolUse` blocks edits to `.env`
+- Tested with probe files and piped hook input (see the change summary); the `.env` hook could not be triggered from a live tool call because the `Read(./.env)` deny rule rejects the write first
+
 ## How to run
 
 Needs Node 22 or later.

@@ -184,6 +184,8 @@ vitest.config.mjs           unit test files, coverage scope and 70% thresholds
 eslint.config.mjs           JS, Node and EJS (HTML + accessibility) rules, complexity 15
 .prettierrc.json            Prettier style; .prettierignore skips vendor files and mockups
 tsconfig.json               tsc --checkJs, strict, no emit
+lefthook.yml                pre-commit: format staged files, then lint, types, gitleaks on staged changes
+.claude/hooks/              Claude Code hooks: check:quick on stop (blocks once), block edits to .env
 .gitleaks.toml              default gitleaks rules; allows .env and generated or installed files
 types/globals.d.ts          Window globals the page modules use
 e2e/globals.d.ts            Window globals and fake Maps types for the e2e suite
@@ -468,6 +470,14 @@ Plain English, short, no exclamation marks.
 | tsc      | `checkJs`, `strict`, types from JSDoc, `@types/node`, `@types/express`, `@types/ws`, `@types/google.maps`.                                                                                                                                                                                                                                                                                                                                                      |
 | gitleaks | Default rules. Allows `.env` (git-ignored local secrets), `.git/`, `node_modules/`, `coverage/`, `test-results/`, `playwright-report/`.                                                                                                                                                                                                                                                                                                                         |
 | Coverage | Lines, statements, functions and branches each at least 70%, over `index.js` and `public/js/ride-logic.js`. The DOM and Maps page modules are covered by the e2e suite.                                                                                                                                                                                                                                                                                         |
+
+Hooks:
+
+| Hook                     | When                                         | What                                                                                                                                                                                                            |
+| ------------------------ | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| lefthook `pre-commit`    | `git commit`                                 | Prettier on the staged files (and `eslint --fix` on staged EJS), re-staged; then `npm run lint`, `npm run typecheck`, `gitleaks git --pre-commit --staged`. No tests. Installed by `npm install` (`prepare`).   |
+| Claude Code `Stop`       | the agent finishes a turn                    | `.claude/hooks/check-on-stop.sh` runs `npm run check:quick`; on failure it blocks the stop and sends the last 60 lines back. When `stop_hook_active` is set (it already blocked once) it lets the stop through. |
+| Claude Code `PreToolUse` | `Edit`, `MultiEdit`, `Write`, `NotebookEdit` | `.claude/hooks/protect-env.sh` blocks any file named `.env`. Shell commands are not covered; the `Read(./.env)` deny rule also blocks file-tool writes.                                                         |
 
 There is no Python, so no `ruff`. Add `ruff format`, `ruff check` and C901 (max 15) when Python code is added.
 
