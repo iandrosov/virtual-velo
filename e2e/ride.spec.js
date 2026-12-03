@@ -137,7 +137,7 @@ test.describe('E17: slow panorama', () => {
 
 test('E18: the rider marker follows each step and flips when the heading crosses 180', async ({ page }) => {
   await openRide(page);
-  await expect(rider(page)).toHaveAttribute('data-icon', /okoy-ride-right/);
+  await expect(rider(page)).toHaveAttribute('data-icon', /rider-right/);
 
   await page.keyboard.press('ArrowUp');
   const p1 = await pano(page, 'p1');
@@ -146,11 +146,11 @@ test('E18: the rider marker follows each step and flips when the heading crosses
 
   for (let i = 0; i < 12; i += 1) await page.keyboard.press('ArrowRight');
   await expect.poll(() => heading(page)).toBe(270);
-  await expect(rider(page)).toHaveAttribute('data-icon', /okoy-ride-left/);
+  await expect(rider(page)).toHaveAttribute('data-icon', /rider-left/);
 
   await page.keyboard.press('ArrowUp');
   await expect(rider(page)).toHaveAttribute('data-lng', String(START.lng));
-  await expect(rider(page)).toHaveAttribute('data-icon', /okoy-ride-left/);
+  await expect(rider(page)).toHaveAttribute('data-icon', /rider-left/);
 });
 
 test('E19: distance grows by the step length and the timer starts at the first step', async ({ page }) => {

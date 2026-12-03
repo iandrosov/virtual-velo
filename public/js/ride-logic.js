@@ -1,5 +1,5 @@
-const RIDER_RIGHT = '/okoy-ride-right.png';
-const RIDER_LEFT = '/okoy-ride-left.png';
+const RIDER_RIGHT = '/rider-right.svg';
+const RIDER_LEFT = '/rider-left.svg';
 
 /** @typedef {{ lat: number, lng: number, heading: number }} Position */
 /** @typedef {{ heading: number }} Link */

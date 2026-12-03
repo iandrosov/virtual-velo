@@ -28,6 +28,10 @@ Changes from the plan:
 - `ride-logic.js` also has `formatCoordinates` and `rideUrl`, shared by Home, Journey and Ride
 - E2E tests that send `POST /forward` start their own server, since one pedal event moves every open Ride page
 - Holding the Up arrow does not repeat steps; each press is one step
+
+### Rider image (2026-12-03)
+
+- Replaced the `okoy-ride-*.png` rider with a gender-neutral two-tone pictogram: `public/rider-right.svg`, `rider-left.svg` (SVG, sharp on high-density screens), `v-velo-logo.png` regenerated as a 2x PNG of it; unused `okoy-ride1-right*.png` removed. Options considered are in `docs/mockups/rider-options/`
 - `app.css` keeps Pico button styles off the markers and controls Google Maps renders (they are `div[role=button]` and `button` elements)
 
 ### Results (2026-11-30)
