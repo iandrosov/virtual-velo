@@ -2,16 +2,16 @@
 
 ## Done
 
-- `docs/intent.md`: MVP intent, refined via interview (users, steering, persistence, device link, metrics, no-key behaviour, local-only scope)
+- `docs/changes/mvp/intent.md`: MVP intent, refined via interview (users, steering, persistence, device link, metrics, no-key behaviour, local-only scope)
 - `docs/TECH_STACK.md`: stack, carried over from the `trailblazer-bike-web` prototype (updated for Pico CSS, ES-module page scripts, `/bike` input checks)
 
 - `public/vendor/fonts/`: self-hosted brand fonts (latin subset, `.woff2`, Fontsource 5.3.0) with each font's `OFL.txt`
 - `docs/spec.md`: MVP requirements and design, with concerns at the top (decided 2026-11-30)
 - `docs/mockups/mockup-{a-classic,b-docked,c-map-first}.html` + `.png`: three Home and Journey design options (static, stylised SVG map in `kagawa-map.svg`); mockup B chosen and recorded in `docs/spec.md` (Visual design, Chosen mockup)
 - `docs/mockups/mockup-b-docked-photo.html` + `.png`: mockup B with the hero map replaced by `public/bike-rest.jpg`; approved
-- `docs/plan.md`: implementation plan (files, phased order of work, risks, unit and e2e tests); approved 2026-11-30; Phase 0 decisions done (Playwright approved, C1/C5 agreed, C2 no `.env` in MVP, C16 intentional), `docs/TECH_STACK.md` updated to match
+- `docs/changes/mvp/plan.md`: implementation plan (files, phased order of work, risks, unit and e2e tests); approved 2026-11-30; Phase 0 decisions done (Playwright approved, C1/C5 agreed, C2 no `.env` in MVP, C16 intentional), `docs/TECH_STACK.md` updated to match
 
-### MVP build (`docs/plan.md`, 2026-11-30)
+### MVP build (`docs/changes/mvp/plan.md`, 2026-11-30)
 
 - Phase 1, server: `package.json` (`virtual-velo`, Node 22, `ws` 8), `index.js` (`/`, `/start`, `/bike` with input checks and optional heading, `POST /forward` broadcast, LAN addresses, `start(port)`), `test.js` server tests
 - Phase 2, client logic: `public/js/ride-logic.js` (heading maths, link choice, rider image, formatting, last-position parsing, `rideUrl`, step queue), `presets.js`, `last-position.js`, `maps-loader.js`; unit tests in `test.js`
@@ -51,6 +51,13 @@ Manual check, real Google Maps without a key, headless Chromium on macOS:
 | 7 | Covered by E22 and E24 (fake Maps). Not checked by hand with real Maps |
 
 Known: Google logs `NoApiKeys`, `ApiProjectMapError` and a `google.maps.Marker` deprecation warning without a key, as expected (C1, C13).
+
+### Docs reorganised (2026-12-03)
+
+- `docs/spec.md` rewritten to describe the whole product as built, with the problem statement, users, constraints and success criteria brought in from the MVP intent; build changes from the plan folded in
+- MVP intent and plan moved to `docs/changes/mvp/`; each future change gets `docs/changes/<branch name>/` with its own `intent.md` and `plan.md`
+- `AGENTS.md`: read `docs/spec.md` first, then only the current branch's change folder
+- `docs/REVIEW.md` added: flag code that `docs/spec.md` doesn't describe
 
 ## How to run
 

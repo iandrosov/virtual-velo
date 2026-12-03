@@ -1,6 +1,6 @@
 # Plan: the Virtual-Velo MVP
 
-Source: `docs/intent.md` (what), `docs/spec.md` (requirements `R1`–`R29`, concerns `C1`–`C16`, design). Code is migrated from `../trailblazer-bike-web` at `c455cc5` (about 440 lines: `index.js`, `test.js`, three page scripts, `maps-loader.js`, EJS views).
+Source: `docs/changes/mvp/intent.md` (what), `docs/spec.md` (requirements `R1`–`R29`, concerns `C1`–`C16`, design). Code is migrated from `../trailblazer-bike-web` at `c455cc5` (about 440 lines: `index.js`, `test.js`, three page scripts, `maps-loader.js`, EJS views).
 
 ## Files that change
 
