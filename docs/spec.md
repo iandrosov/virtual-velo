@@ -176,6 +176,7 @@ sequenceDiagram
 ### Files
 
 ```text
+README.md                   overview, rider quick start, device, known issues, dev commands, docs index
 index.js                    server: routes, input checks, WebSocket, LAN addresses
 test.mjs                    server tests + ride-logic tests (Vitest)
 package.json                start, test, test:e2e, test:e2e:live, check, check:quick, format; deps: express 4, ejs 3, ws 8

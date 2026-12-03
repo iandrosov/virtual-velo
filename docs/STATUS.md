@@ -89,6 +89,11 @@ Known: Google logs `NoApiKeys`, `ApiProjectMapError` and a `google.maps.Marker` 
 
 - `docs/IMPROVE.md`: at Deploy, after the review fixes and before the merge, turn repeated mistakes into rules or checks, prune stale guidance, then improve the file itself; linked from `AGENTS.md`
 
+### README (`docs/changes/insta-docs/`, 2026-12-03)
+
+- `README.md`: overview, quick start (Node 22, `npm install`, `npm start`, optional `MAP_API_KEY` and `PORT`), riding controls, ESP8266 device with a link to `trailblazer-bike-esp8266`, tech stack, architecture diagram, known issues, development commands, docs index
+- Images: `mockup-b-docked.png` (chosen design); `strat-journey-map.png` and `split-view-map.png` are prototype screenshots without a Maps key and are captioned as such
+
 ## How to run
 
 Needs Node 22 or later.
