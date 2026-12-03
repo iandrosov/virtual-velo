@@ -64,11 +64,16 @@ Known: Google logs `NoApiKeys`, `ApiProjectMapError` and a `google.maps.Marker` 
 - `npm run check` (Prettier, ESLint with complexity 15, `tsc` strict `checkJs`, gitleaks, Vitest with 70% coverage, e2e), `npm run check:quick` (no e2e), `npm run format`
 - `test.js` moved to `test.mjs` on Vitest; coverage over `index.js` and `ride-logic.js`
 - Findings fixed: Prettier over the repo; EJS indentation and attributes; Home heading order (Your last ride is an h2; a visually hidden h2 heads the steps) and the empty position `<p>` is now an `<output>`; each page sets its own viewport and `<title>`; JSDoc types across all JS; unused `continueUrl()` removed
-- No ruff: there is no Python yet
 
 | Check           | Result                                                                                   |
 | --------------- | ---------------------------------------------------------------------------------------- |
 | `npm run check` | pass: format, lint, types, no leaks, 23/23 unit (93.8% lines, 91.0% branches), 30/30 e2e |
+
+### CI (2026-12-03)
+
+- `.github/workflows/ci.yml`: job `check` on every push; gitleaks first, then Node 22, `npm run check` on the runner's Google Chrome; Playwright HTML report uploaded on failure
+- `playwright.config.js`: `PLAYWRIGHT_CHROME_CHANNEL` picks the browser channel; HTML reporter added when `CI` is set
+- Not yet run on GitHub. Locally on macOS with Google Chrome 159, E17 fails intermittently because Chrome quits mid-test (exit 0, no page crash); it passes every time with the bundled Chromium
 
 ### Hooks (2026-12-03)
 

@@ -1,11 +1,12 @@
 const { defineConfig, devices } = require('@playwright/test');
 
 const port = Number(process.env.E2E_PORT) || 3107;
+const channel = process.env.PLAYWRIGHT_CHROME_CHANNEL;
 
 module.exports = defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  reporter: 'list',
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     viewport: { width: 1280, height: 800 },
@@ -14,12 +15,12 @@ module.exports = defineConfig({
     {
       name: 'fake',
       testIgnore: /live\.spec\.js/,
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+      use: { ...devices['Desktop Chrome'], channel, viewport: { width: 1280, height: 800 } },
     },
     {
       name: 'live',
       testMatch: /live\.spec\.js/,
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+      use: { ...devices['Desktop Chrome'], channel, viewport: { width: 1280, height: 800 } },
     },
   ],
   webServer: {

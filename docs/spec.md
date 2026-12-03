@@ -184,6 +184,7 @@ vitest.config.mjs           unit test files, coverage scope and 70% thresholds
 eslint.config.mjs           JS, Node and EJS (HTML + accessibility) rules, complexity 15
 .prettierrc.json            Prettier style; .prettierignore skips vendor files and mockups
 tsconfig.json               tsc --checkJs, strict, no emit
+/.github/workflows/ci.yml   CI: gitleaks first, then npm run check on every push
 lefthook.yml                pre-commit: format staged files, then lint, types, gitleaks on staged changes
 .claude/hooks/              Claude Code hooks: check:quick on stop (blocks once), block edits to .env
 .gitleaks.toml              default gitleaks rules; allows .env and generated or installed files
@@ -479,7 +480,7 @@ Hooks:
 | Claude Code `Stop`       | the agent finishes a turn                    | `.claude/hooks/check-on-stop.sh` runs `npm run check:quick`; on failure it blocks the stop and sends the last 60 lines back. When `stop_hook_active` is set (it already blocked once) it lets the stop through. |
 | Claude Code `PreToolUse` | `Edit`, `MultiEdit`, `Write`, `NotebookEdit` | `.claude/hooks/protect-env.sh` blocks any file named `.env`. Shell commands are not covered; the `Read(./.env)` deny rule also blocks file-tool writes.                                                         |
 
-There is no Python, so no `ruff`. Add `ruff format`, `ruff check` and C901 (max 15) when Python code is added.
+CI (`.github/workflows/ci.yml`): one job, `check`, runs on every push to any branch on `ubuntu-latest`. It installs gitleaks 8.30.1 and scans the full history and the working tree first, so a leaked secret fails the run before anything else is installed. It then sets up Node 22, runs `npm ci` and runs `npm run check` against the runner's Google Chrome (`PLAYWRIGHT_CHROME_CHANNEL=chrome`), so no Playwright browser download is needed. With `CI` set, Playwright also writes an HTML report to `playwright-report/`, which is uploaded as an artifact when the job fails. The workflow uses no secrets.
 
 Manual checks in Chrome, per success criterion, are recorded in `docs/STATUS.md`.
 
