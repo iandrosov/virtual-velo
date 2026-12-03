@@ -7,19 +7,33 @@ const { WebSocketServer, WebSocket } = require('ws');
 
 const DEFAULT_PORT = 3000;
 
+/** @typedef {import('node:http').Server & { closeAll: () => Promise<void> }} RideServer */
+
+/** @param {import('node:http').Server} server */
+function portOf(server) {
+  return /** @type {import('node:net').AddressInfo} */ (server.address()).port;
+}
+
+/**
+ * @param {unknown} value
+ * @param {number} min
+ * @param {number} max
+ */
 function parseNumberInRange(value, min, max) {
   if (typeof value !== 'string' || value.trim() === '') return NaN;
   const number = Number(value);
   return number >= min && number <= max ? number : NaN;
 }
 
+/** @param {number} port */
 function lanForwardUrls(port) {
   return Object.values(os.networkInterfaces())
-    .flat()
+    .flatMap((addresses) => addresses ?? [])
     .filter((address) => address.family === 'IPv4' && !address.internal)
     .map((address) => `http://${address.address}:${port}/forward`);
 }
 
+/** @param {import('express').Request['query']} query */
 function parseRideQuery(query) {
   const lat = parseNumberInRange(query.lat, -90, 90);
   const lng = parseNumberInRange(query.long, -180, 180);
@@ -28,6 +42,9 @@ function parseRideQuery(query) {
   return { lat, lng, heading };
 }
 
+/**
+ * @param {{ mapsKey: string, getPort: () => number, broadcastForward: () => void }} options
+ */
 function createApp({ mapsKey, getPort, broadcastForward }) {
   const app = express();
   app.set('views', path.join(__dirname, 'views'));
@@ -59,8 +76,13 @@ function createApp({ mapsKey, getPort, broadcastForward }) {
   return app;
 }
 
+/**
+ * @param {number} [port]
+ * @returns {Promise<RideServer>}
+ */
 function start(port = DEFAULT_PORT) {
   const mapsKey = process.env.MAP_API_KEY || '';
+  /** @type {WebSocketServer} */
   let wss;
   const broadcastForward = () => {
     const message = JSON.stringify({ type: 'forward' });
@@ -69,29 +91,32 @@ function start(port = DEFAULT_PORT) {
     }
   };
 
+  /** @type {RideServer} */
   let server;
-  const getPort = () => server.address().port;
+  const getPort = () => portOf(server);
   const app = createApp({ mapsKey, getPort, broadcastForward });
 
   return new Promise((resolve, reject) => {
-    server = app.listen(port);
+    server = /** @type {RideServer} */ (app.listen(port));
     server.once('error', reject);
     server.once('listening', () => {
       wss = new WebSocketServer({ server });
       wss.on('connection', (socket) => {
         socket.on('error', (error) => console.log(`WebSocket client error: ${error.message}`));
       });
-      server.closeAll = () => new Promise((done) => {
-        for (const client of wss.clients) client.terminate();
-        wss.close();
-        server.close(() => done());
-        server.closeAllConnections();
-      });
+      server.closeAll = () =>
+        new Promise((done) => {
+          for (const client of wss.clients) client.terminate();
+          wss.close();
+          server.close(() => done());
+          server.closeAllConnections();
+        });
       resolve(server);
     });
   });
 }
 
+/** @param {number} port */
 function startupLine(port) {
   const urls = lanForwardUrls(port);
   const device = urls.length ? urls.join(', ') : 'no LAN address found';
@@ -100,7 +125,7 @@ function startupLine(port) {
 
 if (require.main === module) {
   start(Number(process.env.PORT) || DEFAULT_PORT).then((server) => {
-    console.log(startupLine(server.address().port));
+    console.log(startupLine(portOf(server)));
   });
 }
 

@@ -1,26 +1,36 @@
+/** @import { AddressInfo } from 'node:net' */
+/** @import { APIRequestContext, Fixtures, Page, ViewportSize } from '@playwright/test' */
 const { test: base, expect } = require('./fixtures');
 const { start } = require('../index.js');
 
 // POST /forward reaches every open Ride page, so tests that pedal get their
 // own server instead of moving rides in other workers.
-const test = base.extend({
+/** @type {Fixtures<{ ownServer: string }>} */
+const ownServerFixture = {
   ownServer: async ({}, use) => {
     const server = await start(0);
-    await use(`http://127.0.0.1:${server.address().port}`);
+    await use(`http://127.0.0.1:${/** @type {AddressInfo} */ (server.address()).port}`);
     await server.closeAll();
   },
-});
+};
+const test = base.extend(ownServerFixture);
 
 const START = { lat: 34.322007, lng: 134.17311 };
 const RIDE_URL = `/bike?lat=${START.lat}&long=${START.lng}`;
 const STORAGE_KEY = 'virtualVelo.lastPosition';
 
-const panorama = (page) => page.locator('.fake-panorama');
-const rider = (page) => page.locator('.fake-marker[data-title="You"]');
-const heading = async (page) => Number(await panorama(page).getAttribute('data-heading'));
-const pano = (page, id) => page.evaluate((panoId) => window.__fakeMaps.graph[panoId], id);
-const savedPosition = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORAGE_KEY);
+const panorama = (/** @type {Page} */ page) => page.locator('.fake-panorama');
+const rider = (/** @type {Page} */ page) => page.locator('.fake-marker[data-title="You"]');
+const heading = async (/** @type {Page} */ page) => Number(await panorama(page).getAttribute('data-heading'));
+const pano = (/** @type {Page} */ page, /** @type {string} */ id) =>
+  page.evaluate((panoId) => window.__fakeMaps.graph[panoId], id);
+const savedPosition = (/** @type {Page} */ page) =>
+  page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null'), STORAGE_KEY);
 
+/**
+ * @param {Page} page
+ * @param {string} [url]
+ */
 async function openRide(page, url = `${RIDE_URL}&heading=90`) {
   await page.goto(url);
   await expect(panorama(page)).toHaveAttribute('data-pano', 'p0');
@@ -28,19 +38,33 @@ async function openRide(page, url = `${RIDE_URL}&heading=90`) {
 
 // The socket opens after Maps loads; a pedal event before that is lost, so keep
 // pedalling until one arrives.
+/**
+ * @param {Page} page
+ * @param {APIRequestContext} request
+ */
 async function pedalUntilConnected(page, request, baseURL = '') {
-  const startPano = await panorama(page).getAttribute('data-pano');
+  const startPano = /** @type {string} */ (await panorama(page).getAttribute('data-pano'));
   await expect(async () => {
     await request.post(`${baseURL}/forward`, { data: 'forward' });
     await expect(panorama(page)).not.toHaveAttribute('data-pano', startPano, { timeout: 300 });
   }).toPass({ timeout: 15_000 });
 }
 
+/**
+ * @param {Page} page
+ * @param {string} selector
+ */
+async function boundingBox(page, selector) {
+  const box = await page.locator(selector).boundingBox();
+  if (!box) throw new Error(`${selector} is not visible`);
+  return box;
+}
+
 test('E12: split view with the map on the left third and the panorama on the right two thirds', async ({ page }) => {
   await openRide(page);
-  const map = await page.locator('.ride-map').boundingBox();
-  const view = await page.locator('.ride-view').boundingBox();
-  const viewport = page.viewportSize();
+  const map = await boundingBox(page, '.ride-map');
+  const view = await boundingBox(page, '.ride-view');
+  const viewport = /** @type {ViewportSize} */ (page.viewportSize());
   expect(map.x).toBe(0);
   expect(view.x).toBeCloseTo(map.width, 0);
   expect(map.width / viewport.width).toBeCloseTo(1 / 3, 2);
@@ -170,7 +194,9 @@ test('E20: a dead end shows a notice that hides after the next step', async ({ p
   await expect(notice).toBeVisible();
   await expect(panorama(page)).toHaveAttribute('data-pano', 'p0');
 
-  await page.evaluate((saved) => { window.__fakeMaps.graph.p0.links = saved; }, links);
+  await page.evaluate((saved) => {
+    window.__fakeMaps.graph.p0.links = saved;
+  }, links);
   await page.getByRole('button', { name: 'Forward' }).click();
   await expect(panorama(page)).toHaveAttribute('data-pano', 'p1');
   await expect(notice).toBeHidden();
@@ -206,16 +232,22 @@ test('E22: reload resumes at the last position with distance and time reset', as
 test('E23: a new start from Journey is not overridden by the saved position', async ({ page }) => {
   await page.goto('/');
   const elsewhere = { lat: 34.322007, lng: 134.17811, heading: 270 };
-  await page.evaluate(([key, value]) => localStorage.setItem(key, JSON.stringify(value)), [STORAGE_KEY, elsewhere]);
+  await page.evaluate(
+    ([key, value]) => localStorage.setItem(key, JSON.stringify(value)),
+    /** @type {[string, typeof elsewhere]} */ ([STORAGE_KEY, elsewhere]),
+  );
 
   await page.goto(RIDE_URL);
   await expect(panorama(page)).toHaveAttribute('data-pano', 'p0');
   await expect(rider(page)).toHaveAttribute('data-lng', String(START.lng));
 });
 
-test('E24: controls work while the server is down and pedalling works again after it restarts', async ({ page, request }) => {
+test('E24: controls work while the server is down and pedalling works again after it restarts', async ({
+  page,
+  request,
+}) => {
   let server = await start(0);
-  const { port } = server.address();
+  const { port } = /** @type {AddressInfo} */ (server.address());
   const baseURL = `http://127.0.0.1:${port}`;
   try {
     await page.goto(`${baseURL}${RIDE_URL}&heading=90`);
@@ -236,5 +268,5 @@ test('E24: controls work while the server is down and pedalling works again afte
 
 test('E25: invalid coordinates get a 400 response', async ({ page }) => {
   const response = await page.goto('/bike?lat=abc&long=1');
-  expect(response.status()).toBe(400);
+  expect(response?.status()).toBe(400);
 });

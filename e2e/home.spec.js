@@ -1,3 +1,4 @@
+/** @import { AddressInfo } from 'node:net' */
 const { test, expect, saveLastPosition } = require('./fixtures');
 const { start } = require('../index.js');
 
@@ -28,7 +29,7 @@ test.describe('E2: no-key notice', () => {
     const server = await start(0);
     delete process.env.MAP_API_KEY;
     try {
-      await page.goto(`http://127.0.0.1:${server.address().port}/`);
+      await page.goto(`http://127.0.0.1:${/** @type {AddressInfo} */ (server.address()).port}/`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.getByText(notice)).toHaveCount(0);
     } finally {
@@ -37,10 +38,13 @@ test.describe('E2: no-key notice', () => {
   });
 });
 
-test('E3: the address panel lists each LAN /forward URL and Copy writes it to the clipboard', async ({ page, context }) => {
+test('E3: the address panel lists each LAN /forward URL and Copy writes it to the clipboard', async ({
+  page,
+  context,
+}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
-  const urls = JSON.parse(await page.locator('body').getAttribute('data-lan-urls'));
+  const urls = JSON.parse((await page.locator('body').getAttribute('data-lan-urls')) ?? 'null');
   const panel = page.locator('#device-address');
   await expect(panel.locator('.address')).toHaveText(urls);
   await expect(panel.locator('pre')).toHaveText(/^curl -X POST http:\/\/localhost:\d+\/forward$/);

@@ -30,11 +30,20 @@ Commands are npm scripts in `package.json` at the repo root, so they work the sa
 - `npm start` starts the server
 - `npm test` runs the unit and server tests and fails if any test fails
 - `npm run test:e2e` runs the end-to-end tests
+- `npm run check` runs every check (formatting, lint, types, secrets, unit tests with coverage, e2e) and fails if any fails; `npm run check:quick` skips the e2e tests
+- `npm run format` fixes formatting
 
 `docs/STATUS.md` says how to run the app.
 
 Testing will cover:
 
-1. Server tests in `test.js` using the built-in Node.js test runner (`node --test`) and `node:assert`, covering the HTTP routes, input checks and the WebSocket, with the `ws` client. They start the server themselves on their own port, so `npm test` needs nothing else running.
-2. Front-end unit tests in `test.js` for the pure ride logic in `public/js/ride-logic.js` (no DOM, no Maps), loaded with dynamic `import()`.
+1. Server tests in `test.mjs` using Vitest and `node:assert`, covering the HTTP routes, input checks and the WebSocket, with the `ws` client. They start the server themselves on their own port, so `npm test` needs nothing else running.
+2. Front-end unit tests in `test.mjs` for the pure ride logic in `public/js/ride-logic.js` (no DOM, no Maps). Coverage of `index.js` and `ride-logic.js` must be at least 70%.
 3. End-to-end tests in `e2e/` with `@playwright/test` (dev dependency only) in Chromium, using a test double for Google Maps so they run offline. One opt-in smoke test runs against real Google Maps.
+
+Code checks, run by `npm run check` (details in `docs/spec.md`, Checks):
+
+1. Prettier for formatting; ESLint with `@eslint/js`, `eslint-plugin-n` and `@html-eslint` (HTML and accessibility rules on the EJS templates), and a maximum cyclomatic complexity of 15 per function
+2. TypeScript `tsc` in `checkJs` strict mode for type checking the plain JavaScript, with types written as JSDoc
+3. gitleaks (installed separately, for example `brew install gitleaks`) for secrets
+4. No Python yet, so no `ruff`; when Python is added, use `ruff format`, `ruff check` and C901 with a maximum of 15

@@ -1,22 +1,26 @@
-import { continueUrl, describePosition, readLastPosition } from './last-position.js';
+import { describePosition, readLastPosition } from './last-position.js';
+import { rideUrl } from './ride-logic.js';
 
 const COPIED_RESET_MS = 1500;
 
 function showLastRide() {
   const position = readLastPosition();
   if (!position) return;
-  document.getElementById('continue-ride').href = continueUrl();
-  document.getElementById('last-ride-position').textContent = describePosition(position);
-  document.getElementById('last-ride').hidden = false;
+  /** @type {HTMLAnchorElement} */ (document.getElementById('continue-ride')).href = rideUrl(position);
+  /** @type {HTMLElement} */ (document.getElementById('last-ride-position')).textContent = describePosition(position);
+  /** @type {HTMLElement} */ (document.getElementById('last-ride')).hidden = false;
 }
 
+/** @param {HTMLElement} button */
 async function copyAddress(button) {
-  await navigator.clipboard.writeText(button.dataset.copy);
+  await navigator.clipboard.writeText(button.dataset.copy ?? '');
   button.textContent = 'Copied';
-  setTimeout(() => { button.textContent = 'Copy'; }, COPIED_RESET_MS);
+  setTimeout(() => {
+    button.textContent = 'Copy';
+  }, COPIED_RESET_MS);
 }
 
 showLastRide();
-for (const button of document.querySelectorAll('[data-copy]')) {
+for (const button of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-copy]'))) {
   button.addEventListener('click', () => copyAddress(button));
 }

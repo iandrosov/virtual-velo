@@ -1,39 +1,65 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-<head>
-  <%- include('../partials/head', { title: 'Ride' }) %>
-</head>
-<body class="map-page" data-maps-key="<%= mapsKey %>" data-lat="<%= lat %>" data-lng="<%= lng %>" data-heading="<%= heading ?? '' %>">
-  <%- include('../partials/header', { active: 'ride' }) %>
+  <head>
+    <%- include('../partials/head') %>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ride · Virtual-Velo</title>
+  </head>
+  <body
+    class="map-page"
+    data-maps-key="<%= mapsKey %>"
+    data-lat="<%= lat %>"
+    data-lng="<%= lng %>"
+    data-heading="<%= heading ?? '' %>"
+  >
+    <%- include('../partials/header', { active: 'ride' }) %>
 
-  <main class="ride">
-    <div class="ride-map">
-      <div class="map" id="map"></div>
-      <section class="panel stats" aria-label="Ride stats">
-        <div>
-          <span class="stat-label">Distance</span>
-          <span class="stat-value" id="distance">0.00 km</span>
-        </div>
-        <div>
-          <span class="stat-label">Time</span>
-          <span class="stat-value" id="elapsed">0:00</span>
-        </div>
-      </section>
-    </div>
-
-    <div class="ride-view">
-      <div class="panorama" id="panorama"></div>
-      <div class="dead-end-region" role="status">
-        <p class="dead-end" id="dead-end" hidden>No road ahead. Turn to find one.</p>
+    <main class="ride">
+      <div class="ride-map">
+        <div class="map" id="map"></div>
+        <section class="panel stats" aria-label="Ride stats">
+          <div>
+            <span class="stat-label">Distance</span>
+            <span class="stat-value" id="distance">0.00 km</span>
+          </div>
+          <div>
+            <span class="stat-label">Time</span>
+            <span class="stat-value" id="elapsed">0:00</span>
+          </div>
+        </section>
       </div>
-      <div class="panel controls">
-        <button type="button" class="secondary" id="turn-left" aria-label="Turn left">&larr;</button>
-        <button type="button" id="forward" aria-label="Forward">Forward</button>
-        <button type="button" class="secondary" id="turn-right" aria-label="Turn right">&rarr;</button>
-      </div>
-    </div>
-  </main>
 
-  <script type="module" src="/js/ride.js"></script>
-</body>
+      <div class="ride-view">
+        <div class="panorama" id="panorama"></div>
+        <div class="dead-end-region" role="status">
+          <p
+            class="dead-end"
+            id="dead-end"
+            hidden
+          >No road ahead. Turn to find one.</p>
+        </div>
+        <div class="panel controls">
+          <button
+            type="button"
+            class="secondary"
+            id="turn-left"
+            aria-label="Turn left"
+          >&larr;</button>
+          <button
+            type="button"
+            id="forward"
+            aria-label="Forward"
+          >Forward</button>
+          <button
+            type="button"
+            class="secondary"
+            id="turn-right"
+            aria-label="Turn right"
+          >&rarr;</button>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/js/ride.js"></script>
+  </body>
 </html>

@@ -1,13 +1,19 @@
-const { test, describe, before, after } = require('node:test');
-const assert = require('node:assert');
-const { once } = require('node:events');
-const WebSocket = require('ws');
+import assert from 'node:assert';
+import { once } from 'node:events';
+import { afterAll, afterEach, beforeAll, describe, test, vi } from 'vitest';
+import WebSocket from 'ws';
+import { start } from './index.js';
+import * as logic from './public/js/ride-logic.js';
 
 delete process.env.MAP_API_KEY;
-const { start } = require('./index.js');
 
+/** @type {Record<string, string>} */
 const ENTITIES = { '&#34;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>', '&amp;': '&' };
 
+/**
+ * @param {string} html
+ * @param {string} name
+ */
 function dataAttribute(html, name) {
   const match = html.match(new RegExp(`data-${name}="([^"]*)"`));
   if (!match) return undefined;
@@ -15,22 +21,28 @@ function dataAttribute(html, name) {
 }
 
 describe('server', () => {
+  /** @type {import('./index.js').RideServer} */
   let server;
+  /** @type {number} */
+  let port;
+  /** @type {string} */
   let baseUrl;
+  /** @type {string} */
   let wsUrl;
 
-  before(async () => {
+  beforeAll(async () => {
     server = await start(0);
-    const { port } = server.address();
+    port = /** @type {import('node:net').AddressInfo} */ (server.address()).port;
     baseUrl = `http://127.0.0.1:${port}`;
     wsUrl = `ws://127.0.0.1:${port}`;
   });
 
-  after(() => server.closeAll());
+  afterAll(() => server.closeAll());
 
+  /** @param {string} path */
   async function get(path) {
     const response = await fetch(baseUrl + path);
-    return { status: response.status, type: response.headers.get('content-type'), body: await response.text() };
+    return { status: response.status, type: response.headers.get('content-type') ?? '', body: await response.text() };
   }
 
   async function connectClient() {
@@ -39,6 +51,7 @@ describe('server', () => {
     return client;
   }
 
+  /** @param {WebSocket} client */
   function nextMessage(client) {
     return once(client, 'message').then(([data]) => JSON.parse(data.toString()));
   }
@@ -49,9 +62,8 @@ describe('server', () => {
     const { status, type, body } = await get('/');
     assert.strictEqual(status, 200);
     assert.match(type, /text\/html/);
-    const urls = JSON.parse(dataAttribute(body, 'lan-urls'));
+    const urls = JSON.parse(String(dataAttribute(body, 'lan-urls')));
     assert.ok(Array.isArray(urls));
-    const { port } = server.address();
     for (const url of urls) assert.match(url, new RegExp(`^http://\\d+\\.\\d+\\.\\d+\\.\\d+:${port}/forward$`));
     assert.notStrictEqual(dataAttribute(body, 'has-key'), undefined);
   });
@@ -81,8 +93,17 @@ describe('server', () => {
 
   test('U5: GET /bike rejects missing, empty, non-numeric and out-of-range coordinates', async () => {
     const queries = [
-      '', '?long=134', '?lat=34', '?lat=&long=134', '?lat=34&long=', '?lat=abc&long=134', '?lat=34&long=abc',
-      '?lat=-91&long=134', '?lat=91&long=134', '?lat=34&long=-181', '?lat=34&long=181',
+      '',
+      '?long=134',
+      '?lat=34',
+      '?lat=&long=134',
+      '?lat=34&long=',
+      '?lat=abc&long=134',
+      '?lat=34&long=abc',
+      '?lat=-91&long=134',
+      '?lat=91&long=134',
+      '?lat=34&long=-181',
+      '?lat=34&long=181',
     ];
     for (const query of queries) {
       const { status } = await get(`/bike${query}`);
@@ -121,7 +142,9 @@ describe('server', () => {
     noisy.send('not json');
     noisy.send(Buffer.from([0, 1, 2, 255]));
     // A frame with reserved bits set is a protocol error on the server side.
-    noisy._socket.write(Buffer.from([0xff, 0x80, 0, 0, 0, 0]));
+    /** @type {WebSocket & { _socket: import('node:net').Socket }} */ (noisy)._socket.write(
+      Buffer.from([0xff, 0x80, 0, 0, 0, 0]),
+    );
     await once(noisy, 'close');
 
     const message = nextMessage(listener);
@@ -143,11 +166,7 @@ describe('server', () => {
 });
 
 describe('ride logic', () => {
-  let logic;
-
-  before(async () => {
-    logic = await import('./public/js/ride-logic.js');
-  });
+  afterEach(() => vi.useRealTimers());
 
   test('U13: headingDelta is the smallest angle and symmetric', () => {
     assert.strictEqual(logic.headingDelta(350, 10), 20);
@@ -170,11 +189,15 @@ describe('ride logic', () => {
   });
 
   test('U16: pickNextLink picks the link closest to the heading', () => {
-    const links = [{ pano: 'a', heading: 90 }, { pano: 'b', heading: 350 }, { pano: 'c', heading: 200 }];
-    assert.strictEqual(logic.pickNextLink(links, 80).pano, 'a');
-    assert.strictEqual(logic.pickNextLink(links, 10).pano, 'b');
-    assert.strictEqual(logic.pickNextLink(links, 190).pano, 'c');
-    assert.strictEqual(logic.pickNextLink([null, { pano: 'd', heading: 0 }], 180).pano, 'd');
+    const links = [
+      { pano: 'a', heading: 90 },
+      { pano: 'b', heading: 350 },
+      { pano: 'c', heading: 200 },
+    ];
+    assert.strictEqual(logic.pickNextLink(links, 80)?.pano, 'a');
+    assert.strictEqual(logic.pickNextLink(links, 10)?.pano, 'b');
+    assert.strictEqual(logic.pickNextLink(links, 190)?.pano, 'c');
+    assert.strictEqual(logic.pickNextLink([null, { pano: 'd', heading: 0 }], 180)?.pano, 'd');
     assert.strictEqual(logic.pickNextLink([], 0), null);
     assert.strictEqual(logic.pickNextLink(null, 0), null);
     assert.strictEqual(logic.pickNextLink(undefined, 0), null);
@@ -201,14 +224,23 @@ describe('ride logic', () => {
   });
 
   test('U20: parseLastPosition accepts only a complete, in-range position', () => {
-    assert.deepStrictEqual(
-      logic.parseLastPosition('{"lat":34.3,"lng":134.1,"heading":72}'),
-      { lat: 34.3, lng: 134.1, heading: 72 },
-    );
+    assert.deepStrictEqual(logic.parseLastPosition('{"lat":34.3,"lng":134.1,"heading":72}'), {
+      lat: 34.3,
+      lng: 134.1,
+      heading: 72,
+    });
     const invalid = [
-      'not json', null, 'null', '42', '{}', '{"lat":34.3,"lng":134.1}', '{"lat":"34","lng":134.1,"heading":72}',
-      '{"lat":91,"lng":134.1,"heading":72}', '{"lat":34.3,"lng":-181,"heading":72}',
-      '{"lat":34.3,"lng":134.1,"heading":361}', '{"lat":34.3,"lng":134.1,"heading":-1}',
+      'not json',
+      null,
+      'null',
+      '42',
+      '{}',
+      '{"lat":34.3,"lng":134.1}',
+      '{"lat":"34","lng":134.1,"heading":72}',
+      '{"lat":91,"lng":134.1,"heading":72}',
+      '{"lat":34.3,"lng":-181,"heading":72}',
+      '{"lat":34.3,"lng":134.1,"heading":361}',
+      '{"lat":34.3,"lng":134.1,"heading":-1}',
     ];
     for (const json of invalid) assert.strictEqual(logic.parseLastPosition(json), null, String(json));
   });
@@ -219,9 +251,10 @@ describe('ride logic', () => {
   });
 
   function deferredStep() {
+    /** @type {((value?: unknown) => void)[]} */
     const calls = [];
     const step = () => new Promise((resolve) => calls.push(resolve));
-    return { step, calls, finishCurrent: () => calls.at(-1)() };
+    return { step, calls, finishCurrent: () => calls[calls.length - 1]() };
   }
 
   const flushPromises = () => new Promise((resolve) => setImmediate(resolve));
@@ -248,18 +281,18 @@ describe('ride logic', () => {
     finishCurrent();
   });
 
-  test('U22: step queue releases a step that never finishes after the timeout', async (t) => {
-    t.mock.timers.enable({ apis: ['setTimeout'] });
+  test('U22: step queue releases a step that never finishes after the timeout', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
     const { step, calls } = deferredStep();
     const queue = logic.createStepQueue(step, 3000);
 
     queue.request();
     queue.request();
-    t.mock.timers.tick(2999);
+    vi.advanceTimersByTime(2999);
     await flushPromises();
     assert.strictEqual(calls.length, 1);
 
-    t.mock.timers.tick(1);
+    vi.advanceTimersByTime(1);
     await flushPromises();
     assert.strictEqual(calls.length, 2);
   });

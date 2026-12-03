@@ -11,8 +11,16 @@ module.exports = defineConfig({
     viewport: { width: 1280, height: 800 },
   },
   projects: [
-    { name: 'fake', testIgnore: /live\.spec\.js/, use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
-    { name: 'live', testMatch: /live\.spec\.js/, use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
+    {
+      name: 'fake',
+      testIgnore: /live\.spec\.js/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+    },
+    {
+      name: 'live',
+      testMatch: /live\.spec\.js/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+    },
   ],
   webServer: {
     command: 'node index.js',

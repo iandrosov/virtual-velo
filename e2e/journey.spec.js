@@ -1,3 +1,4 @@
+/** @import { Page } from '@playwright/test' */
 const { test, expect, saveLastPosition } = require('./fixtures');
 
 const PRESETS = [
@@ -7,10 +8,11 @@ const PRESETS = [
 ];
 const USER_LOCATION = { latitude: 34.2, longitude: 134.0 };
 
-const presetMarkers = (page) => page.locator('.fake-marker[data-label]:not([data-label=""])');
-const fittedBounds = (page) => page.evaluate(() => window.__fakeMaps.maps[0].fittedBounds);
-const infoWindow = (page) => page.locator('.fake-info-window');
+const presetMarkers = (/** @type {Page} */ page) => page.locator('.fake-marker[data-label]:not([data-label=""])');
+const fittedBounds = (/** @type {Page} */ page) => page.evaluate(() => window.__fakeMaps.maps[0].fittedBounds);
+const infoWindow = (/** @type {Page} */ page) => page.locator('.fake-info-window');
 
+/** @param {{ lat: number; lng: number }[]} points */
 function boundsOf(points) {
   return {
     south: Math.min(...points.map((p) => p.lat)),
@@ -23,8 +25,9 @@ function boundsOf(points) {
 test('E6: three numbered preset markers and three sidebar entries', async ({ page }) => {
   await page.goto('/start');
   await expect(presetMarkers(page)).toHaveCount(3);
-  await expect(presetMarkers(page).evaluateAll((markers) => markers.map((m) => m.dataset.label)))
-    .resolves.toEqual(['1', '2', '3']);
+  await expect(
+    presetMarkers(page).evaluateAll((/** @type {HTMLElement[]} */ markers) => markers.map((m) => m.dataset.label)),
+  ).resolves.toEqual(['1', '2', '3']);
   await expect(page.locator('.preset-name')).toHaveText(PRESETS.map((preset) => preset.name));
 });
 
@@ -35,9 +38,9 @@ test.describe('E7: fit bounds', () => {
     test('bounds include the user marker', async ({ page }) => {
       await page.goto('/start');
       await expect(page.locator('.fake-marker[data-title="You are here"]')).toHaveAttribute('data-lat', '34.2');
-      await expect.poll(() => fittedBounds(page)).toEqual(
-        boundsOf([...PRESETS, { lat: USER_LOCATION.latitude, lng: USER_LOCATION.longitude }]),
-      );
+      await expect
+        .poll(() => fittedBounds(page))
+        .toEqual(boundsOf([...PRESETS, { lat: USER_LOCATION.latitude, lng: USER_LOCATION.longitude }]));
     });
   });
 
@@ -52,7 +55,8 @@ test.describe('E7: fit bounds', () => {
 test('E8: a sidebar entry pans to the preset and its card starts a ride there', async ({ page }) => {
   await page.goto('/start');
   await page.getByRole('button', { name: /Okushi Oda/ }).click();
-  await expect.poll(() => page.evaluate(() => window.__fakeMaps.maps[0].getCenter().toJSON()))
+  await expect
+    .poll(() => page.evaluate(() => window.__fakeMaps.maps[0].getCenter()?.toJSON()))
     .toEqual({ lat: PRESETS[1].lat, lng: PRESETS[1].lng });
   await expect(infoWindow(page).getByRole('heading')).toHaveText('2. Okushi Oda');
   await infoWindow(page).getByRole('button', { name: 'Start ride' }).click();

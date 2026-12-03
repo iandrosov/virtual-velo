@@ -32,23 +32,23 @@ Changes from the plan:
 
 ### Results (2026-11-30)
 
-| Suite | Result |
-|---|---|
-| `npm test` (U1–U22 plus `rideUrl`) | 23/23 pass, about 0.1 s |
-| `npm run test:e2e` (E1–E25, fake Maps) | 30/30 pass, about 8 s; 90/90 with `--repeat-each=3` |
-| `npm run test:e2e:live` (L1, real Maps, no key) | 1/1 pass; 3/3 with `--repeat-each=3` |
+| Suite                                           | Result                                              |
+| ----------------------------------------------- | --------------------------------------------------- |
+| `npm test` (U1–U22 plus `rideUrl`)              | 23/23 pass, about 0.1 s                             |
+| `npm run test:e2e` (E1–E25, fake Maps)          | 30/30 pass, about 8 s; 90/90 with `--repeat-each=3` |
+| `npm run test:e2e:live` (L1, real Maps, no key) | 1/1 pass; 3/3 with `--repeat-each=3`                |
 
 Manual check, real Google Maps without a key, headless Chromium on macOS:
 
-| SC | Result |
-|---|---|
-| 1 | `npm start` logs the URL and the sensor board addresses; Home renders as mockup B. Windows not checked |
-| 2 | Presets and numbered pins render; info card opens with Start ride. Own location prompt and dropping a pin not checked in a headed browser |
-| 3 | Forward moves the panorama and rewrites the URL. Arrows and drag covered by the fake-Maps suite only |
-| 4 | `POST /forward` on localhost: step completes in 142–182 ms (median about 148 ms over 8 events). Real ESP8266 and a second LAN machine not checked |
-| 5 | Rider marker follows each step (L1). Flip covered by E18 only |
-| 6 | 8 steps gave 0.08 km, plausible for Street View spacing of about 10 m |
-| 7 | Covered by E22 and E24 (fake Maps). Not checked by hand with real Maps |
+| SC  | Result                                                                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `npm start` logs the URL and the sensor board addresses; Home renders as mockup B. Windows not checked                                            |
+| 2   | Presets and numbered pins render; info card opens with Start ride. Own location prompt and dropping a pin not checked in a headed browser         |
+| 3   | Forward moves the panorama and rewrites the URL. Arrows and drag covered by the fake-Maps suite only                                              |
+| 4   | `POST /forward` on localhost: step completes in 142–182 ms (median about 148 ms over 8 events). Real ESP8266 and a second LAN machine not checked |
+| 5   | Rider marker follows each step (L1). Flip covered by E18 only                                                                                     |
+| 6   | 8 steps gave 0.08 km, plausible for Street View spacing of about 10 m                                                                             |
+| 7   | Covered by E22 and E24 (fake Maps). Not checked by hand with real Maps                                                                            |
 
 Known: Google logs `NoApiKeys`, `ApiProjectMapError` and a `google.maps.Marker` deprecation warning without a key, as expected (C1, C13).
 
@@ -58,6 +58,17 @@ Known: Google logs `NoApiKeys`, `ApiProjectMapError` and a `google.maps.Marker` 
 - MVP intent and plan moved to `docs/changes/mvp/`; each future change gets `docs/changes/<branch name>/` with its own `intent.md` and `plan.md`
 - `AGENTS.md`: read `docs/spec.md` first, then only the current branch's change folder
 - `docs/REVIEW.md` added: flag code that `docs/spec.md` doesn't describe
+
+### Checks harness (`docs/changes/harness/`, 2026-12-03)
+
+- `npm run check` (Prettier, ESLint with complexity 15, `tsc` strict `checkJs`, gitleaks, Vitest with 70% coverage, e2e), `npm run check:quick` (no e2e), `npm run format`
+- `test.js` moved to `test.mjs` on Vitest; coverage over `index.js` and `ride-logic.js`
+- Findings fixed: Prettier over the repo; EJS indentation and attributes; Home heading order (Your last ride is an h2; a visually hidden h2 heads the steps) and the empty position `<p>` is now an `<output>`; each page sets its own viewport and `<title>`; JSDoc types across all JS; unused `continueUrl()` removed
+- No ruff: there is no Python yet
+
+| Check           | Result                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| `npm run check` | pass: format, lint, types, no leaks, 23/23 unit (93.8% lines, 91.0% branches), 30/30 e2e |
 
 ## How to run
 
@@ -72,7 +83,10 @@ MAP_API_KEY=your-key npm start # optional; without it maps show a watermark
 Tests:
 
 ```bash
-npm test                           # unit and server tests, nothing else needed
+npm run check                      # every check; needs gitleaks (brew install gitleaks)
+npm run check:quick                # the same without e2e
+npm run format                     # fix formatting
+npm test                           # unit and server tests with coverage, nothing else needed
 npx playwright install chromium    # once, for the e2e suites
 npm run test:e2e                   # Playwright with fake Maps, offline
 npm run test:e2e:live              # one smoke test against real Google Maps, needs internet

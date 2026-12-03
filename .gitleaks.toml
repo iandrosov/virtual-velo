@@ -1,0 +1,13 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Local secrets and generated or installed files that git ignores"
+paths = [
+  '''^\.env$''',
+  '''^\.git/''',
+  '''^node_modules/''',
+  '''^coverage/''',
+  '''^test-results/''',
+  '''^playwright-report/''',
+]

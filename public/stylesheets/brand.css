@@ -1,30 +1,30 @@
 :root {
-  --vv-page: #F0F4F5;
-  --vv-panel: #FFFFFF;
-  --vv-ink: #073B4C;
-  --vv-ink-soft: #3E6473;
-  --vv-sea-mist: #CDD8DB;
-  --vv-sea-green: #06D6A0;
-  --vv-marigold: #FFC145;
-  --vv-coral: #F78C6B;
-  --vv-cerulean: #118AB2;
-  --vv-raspberry: #EF476F;
-  --vv-sea-green-ink: #037A5A;
-  --vv-marigold-ink: #8A5D00;
-  --vv-cerulean-ink: #0E7396;
-  --vv-raspberry-ink: #C9244D;
-  --vv-marigold-tint: #FFF3D6;
-  --vv-cerulean-tint: #E2F3F8;
+  --vv-page: #f0f4f5;
+  --vv-panel: #ffffff;
+  --vv-ink: #073b4c;
+  --vv-ink-soft: #3e6473;
+  --vv-sea-mist: #cdd8db;
+  --vv-sea-green: #06d6a0;
+  --vv-marigold: #ffc145;
+  --vv-coral: #f78c6b;
+  --vv-cerulean: #118ab2;
+  --vv-raspberry: #ef476f;
+  --vv-sea-green-ink: #037a5a;
+  --vv-marigold-ink: #8a5d00;
+  --vv-cerulean-ink: #0e7396;
+  --vv-raspberry-ink: #c9244d;
+  --vv-marigold-tint: #fff3d6;
+  --vv-cerulean-tint: #e2f3f8;
   --vv-shadow: 0 1px 3px rgb(7 59 76 / 0.08);
   --vv-radius-panel: 12px;
   --vv-radius-button: 8px;
 
-  --vv-font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --vv-font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
-  --vv-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --vv-font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --vv-font-serif: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
+  --vv-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
-:root[data-theme="light"] {
+:root[data-theme='light'] {
   --pico-font-family: var(--vv-font-sans);
   --pico-font-family-sans-serif: var(--vv-font-sans);
   --pico-font-family-monospace: var(--vv-font-mono);
@@ -38,7 +38,7 @@
   --pico-h2-color: var(--vv-ink);
   --pico-h3-color: var(--vv-ink);
   --pico-muted-color: var(--vv-ink-soft);
-  --pico-muted-border-color: #E3EAEC;
+  --pico-muted-border-color: #e3eaec;
 
   --pico-primary: var(--vv-cerulean-ink);
   --pico-primary-hover: var(--vv-ink);
@@ -46,9 +46,9 @@
   --pico-primary-hover-underline: var(--vv-ink);
   --pico-primary-focus: rgb(6 214 160 / 0.4);
   --pico-primary-background: var(--vv-sea-green);
-  --pico-primary-hover-background: #05C291;
+  --pico-primary-hover-background: #05c291;
   --pico-primary-border: var(--vv-sea-green);
-  --pico-primary-hover-border: #05C291;
+  --pico-primary-hover-border: #05c291;
   --pico-primary-inverse: var(--vv-ink);
 
   --pico-secondary-background: var(--vv-panel);

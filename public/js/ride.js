@@ -1,7 +1,14 @@
 import { loadGoogleMaps } from './maps-loader.js';
 import { saveLastPosition } from './last-position.js';
 import {
-  createStepQueue, formatDistance, formatElapsed, normalizeHeading, pickNextLink, rideUrl, riderImageFor, turn,
+  createStepQueue,
+  formatDistance,
+  formatElapsed,
+  normalizeHeading,
+  pickNextLink,
+  rideUrl,
+  riderImageFor,
+  turn,
 } from './ride-logic.js';
 
 const STEP_TIMEOUT_MS = 3000;
@@ -11,6 +18,9 @@ const CLOCK_TICK_MS = 1000;
 const RECONNECT_FIRST_MS = 1000;
 const RECONNECT_MAX_MS = 10000;
 
+/** @typedef {google.maps.StreetViewLink & { heading: number, pano: string }} RoadLink */
+/** @typedef {(RoadLink | null)[] | null} RoadLinks */
+
 function readStart() {
   const { lat, lng, heading } = document.body.dataset;
   return {
@@ -19,7 +29,12 @@ function readStart() {
   };
 }
 
+/**
+ * @param {() => void} action
+ * @param {number} waitMs
+ */
 function debounce(action, waitMs) {
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
   return () => {
     clearTimeout(timer);
@@ -28,50 +43,64 @@ function debounce(action, waitMs) {
 }
 
 function createStats() {
-  const distance = document.getElementById('distance');
-  const elapsed = document.getElementById('elapsed');
+  const distance = /** @type {HTMLElement} */ (document.getElementById('distance'));
+  const elapsed = /** @type {HTMLElement} */ (document.getElementById('elapsed'));
   let metres = 0;
+  /** @type {number | null} */
   let startedAt = null;
 
   return {
+    /** @param {number} stepMetres */
     addDistance(stepMetres) {
       metres += stepMetres;
       distance.textContent = formatDistance(metres);
     },
     startClock() {
       if (startedAt !== null) return;
-      startedAt = Date.now();
-      setInterval(() => { elapsed.textContent = formatElapsed(Date.now() - startedAt); }, CLOCK_TICK_MS);
+      const clockStart = Date.now();
+      startedAt = clockStart;
+      setInterval(() => {
+        elapsed.textContent = formatElapsed(Date.now() - clockStart);
+      }, CLOCK_TICK_MS);
     },
   };
 }
 
 // getLinks() is only valid once links_changed has fired for the current pano.
+/** @param {google.maps.StreetViewPanorama} panorama */
 function createLinksTracker(panorama) {
+  // Street View links always carry a heading and a pano id.
+  const roadLinks = () => /** @type {RoadLinks} */ (panorama.getLinks());
+  /** @type {string | null} */
   let loadedForPano = null;
+  /** @type {((links: RoadLinks) => void)[]} */
   let waiting = [];
 
   panorama.addListener('links_changed', () => {
     loadedForPano = panorama.getPano();
-    waiting.forEach((resolve) => resolve(panorama.getLinks()));
+    waiting.forEach((resolve) => resolve(roadLinks()));
     waiting = [];
   });
 
   return {
+    /** @returns {Promise<RoadLinks>} */
     current() {
       if (loadedForPano !== null && loadedForPano === panorama.getPano()) {
-        return Promise.resolve(panorama.getLinks());
+        return Promise.resolve(roadLinks());
       }
       return new Promise((resolve) => waiting.push(resolve));
     },
   };
 }
 
+/** @param {() => void} onForward */
 function connectForwardEvents(onForward) {
   let delay = RECONNECT_FIRST_MS;
   const open = () => {
     const socket = new WebSocket(location.origin.replace(/^http/, 'ws'));
-    socket.addEventListener('open', () => { delay = RECONNECT_FIRST_MS; });
+    socket.addEventListener('open', () => {
+      delay = RECONNECT_FIRST_MS;
+    });
     socket.addEventListener('message', (event) => {
       if (JSON.parse(event.data).type === 'forward') onForward();
     });
@@ -83,19 +112,27 @@ function connectForwardEvents(onForward) {
   open();
 }
 
+/** @param {EventTarget | null} target */
 function isTextEntry(target) {
   return target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]') !== null;
 }
 
+/** @param {string} id */
+const button = (id) => /** @type {HTMLButtonElement} */ (document.getElementById(id));
+
+/** @param {{ forward: () => void, turnBy: (degrees: number) => void }} controls */
 function bindControls({ forward, turnBy }) {
-  document.getElementById('forward').addEventListener('click', forward);
-  document.getElementById('turn-left').addEventListener('click', () => turnBy(-TURN_DEGREES));
-  document.getElementById('turn-right').addEventListener('click', () => turnBy(TURN_DEGREES));
+  button('forward').addEventListener('click', forward);
+  button('turn-left').addEventListener('click', () => turnBy(-TURN_DEGREES));
+  button('turn-right').addEventListener('click', () => turnBy(TURN_DEGREES));
 
   document.addEventListener('keydown', (event) => {
     if (isTextEntry(event.target)) return;
+    /** @type {Record<string, () => void>} */
     const actions = {
-      ArrowUp: () => { if (!event.repeat) forward(); },
+      ArrowUp: () => {
+        if (!event.repeat) forward();
+      },
       ArrowLeft: () => turnBy(-TURN_DEGREES),
       ArrowRight: () => turnBy(TURN_DEGREES),
     };
@@ -106,9 +143,12 @@ function bindControls({ forward, turnBy }) {
   });
 }
 
+/** @param {typeof google.maps} maps */
 function startRide(maps) {
   const start = readStart();
-  const panorama = new maps.StreetViewPanorama(document.getElementById('panorama'), {
+  // keyboardShortcuts works on the panorama (spec C8) but is missing from its typings.
+  /** @type {google.maps.StreetViewPanoramaOptions & { keyboardShortcuts: boolean }} */
+  const panoramaOptions = {
     position: start.position,
     pov: { heading: start.heading ?? 0, pitch: 0 },
     zoom: 1,
@@ -118,8 +158,12 @@ function startRide(maps) {
     addressControl: true,
     motionTracking: false,
     fullscreenControl: false,
-  });
-  const map = new maps.Map(document.getElementById('map'), {
+  };
+  const panorama = new maps.StreetViewPanorama(
+    /** @type {HTMLElement} */ (document.getElementById('panorama')),
+    panoramaOptions,
+  );
+  const map = new maps.Map(/** @type {HTMLElement} */ (document.getElementById('map')), {
     center: start.position,
     zoom: 16,
     streetViewControl: false,
@@ -137,8 +181,10 @@ function startRide(maps) {
   });
   const stats = createStats();
   const links = createLinksTracker(panorama);
-  const deadEnd = document.getElementById('dead-end');
+  const deadEnd = /** @type {HTMLElement} */ (document.getElementById('dead-end'));
+  /** @type {(() => void) | null} */
   let finishStep = null;
+  /** @type {google.maps.LatLng | null} */
   let previousPosition = null;
 
   const currentHeading = () => normalizeHeading(panorama.getPov().heading);
@@ -159,12 +205,13 @@ function startRide(maps) {
       return;
     }
     await new Promise((resolve) => {
-      finishStep = resolve;
+      finishStep = () => resolve(undefined);
       panorama.setPano(next.pano);
       panorama.setPov({ heading: next.heading, pitch: 0 });
     });
   }
 
+  /** @param {google.maps.LatLng} position */
   function completeStep(position) {
     if (previousPosition) stats.addDistance(maps.geometry.spherical.computeDistanceBetween(previousPosition, position));
     stats.startClock();
@@ -172,11 +219,11 @@ function startRide(maps) {
     savePosition();
     const done = finishStep;
     finishStep = null;
-    done();
+    done?.();
   }
 
   panorama.addListener('position_changed', () => {
-    const position = panorama.getPosition();
+    const position = /** @type {google.maps.LatLng} */ (panorama.getPosition());
     rider.setPosition(position);
     map.panTo(position);
     if (finishStep) completeStep(position);
@@ -198,6 +245,7 @@ function startRide(maps) {
 
   const queue = createStepQueue(stepForward, STEP_TIMEOUT_MS);
   const forward = () => queue.request();
+  /** @param {number} degrees */
   const turnBy = (degrees) => {
     const pov = panorama.getPov();
     panorama.setPov({ heading: turn(pov.heading, degrees), pitch: pov.pitch });

@@ -1,7 +1,7 @@
 # Virtual-Velo
 
-SIDENOTE: this repo is part of the project virtual-velo to virtually visit places anywhere   
-  in the world while biking. Anyone can ride around globe with this simple app, ride, visit places, enjoy the views and get some body movement for health and wellness while at it.
+SIDENOTE: this repo is part of the project virtual-velo to virtually visit places anywhere  
+in the world while biking. Anyone can ride around globe with this simple app, ride, visit places, enjoy the views and get some body movement for health and wellness while at it.
 
 ## Where to find things
 
@@ -15,3 +15,7 @@ SIDENOTE: this repo is part of the project virtual-velo to virtually visit place
 When a change lands, update `docs/spec.md` so it describes the product including that change.
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Before you finish
+
+Run `npm run check` and fix what it finds. It runs formatting (Prettier), lint (ESLint, complexity 15), types (`tsc`), secrets (gitleaks), unit tests with 70% coverage and the e2e tests, and fails if any of them fails. Use `npm run check:quick` to skip the e2e tests while iterating, and `npm run format` to fix formatting. Don't weaken a rule to make a check pass; ask first if a rule doesn't suit the code.

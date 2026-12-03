@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "es2023",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["node", "google.maps"],
+    "skipLibCheck": true
+  },
+  "include": ["types/**/*.d.ts", "e2e/**/*.d.ts", "*.js", "*.mjs", "public/js/**/*.js", "e2e/**/*.js"]
+}

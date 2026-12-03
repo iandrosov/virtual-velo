@@ -10,18 +10,10 @@
       "Bash(git diff:*)",
       "Bash(git log:*)"
     ],
-    "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Bash(git push --force:*)",
-      "Bash(git push -f:*)"
-    ],
-    "ask": [
-      "Bash(git push *)"
-    ]
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Bash(git push --force:*)", "Bash(git push -f:*)"],
+    "ask": ["Bash(git push *)"]
   },
   "enabledPlugins": {
     "frontend-design@anthropic-plugin-directory": true
   }
-
 }

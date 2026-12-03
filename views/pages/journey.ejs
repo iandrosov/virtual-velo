@@ -1,35 +1,45 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
-<head>
-  <%- include('../partials/head', { title: 'Journey' }) %>
-</head>
-<body class="map-page" data-maps-key="<%= mapsKey %>">
-  <%- include('../partials/header', { active: 'journey' }) %>
+  <head>
+    <%- include('../partials/head') %>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Journey · Virtual-Velo</title>
+  </head>
+  <body class="map-page" data-maps-key="<%= mapsKey %>">
+    <%- include('../partials/header', { active: 'journey' }) %>
 
-  <main class="journey">
-    <aside class="sidebar">
-      <div>
-        <h2>Pick a start</h2>
-        <p class="soft">Suggested places in Kagawa, Japan.</p>
-      </div>
-      <ol class="presets" id="presets"></ol>
-      <div class="resume" id="resume" hidden>
-        <h3>Continue last ride</h3>
-        <span class="mono soft" id="resume-position"></span>
-        <a role="button" id="resume-link" href="/start">Continue</a>
-      </div>
-      <p class="hint"><span class="hint-icon" aria-hidden="true">+</span>Or click any road on the map.</p>
-    </aside>
+    <main class="journey">
+      <aside class="sidebar">
+        <div>
+          <h2>Pick a start</h2>
+          <p class="soft">Suggested places in Kagawa, Japan.</p>
+        </div>
+        <ol class="presets" id="presets"></ol>
+        <div
+          class="resume"
+          id="resume"
+          hidden
+        >
+          <h3>Continue last ride</h3>
+          <span class="mono soft" id="resume-position"></span>
+          <a
+            role="button"
+            id="resume-link"
+            href="/start"
+          >Continue</a>
+        </div>
+        <p class="hint"><span class="hint-icon" aria-hidden="true">+</span>Or click any road on the map.</p>
+      </aside>
 
-    <div class="map-area">
-      <div class="map" id="map"></div>
-      <div class="panel legend" aria-hidden="true">
-        <span><i class="legend-start"></i>Suggested start</span>
-        <span><i class="legend-you"></i>You are here</span>
+      <div class="map-area">
+        <div class="map" id="map"></div>
+        <div class="panel legend" aria-hidden="true">
+          <span><i class="legend-start"></i>Suggested start</span>
+          <span><i class="legend-you"></i>You are here</span>
+        </div>
       </div>
-    </div>
-  </main>
+    </main>
 
-  <script type="module" src="/js/journey.js"></script>
-</body>
+    <script type="module" src="/js/journey.js"></script>
+  </body>
 </html>

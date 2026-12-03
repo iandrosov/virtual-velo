@@ -1,0 +1,4 @@
+package-lock.json
+public/vendor/
+docs/mockups/
+.claude/settings.local.json
