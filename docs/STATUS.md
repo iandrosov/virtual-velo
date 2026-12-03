@@ -81,6 +81,10 @@ Known: Google logs `NoApiKeys`, `ApiProjectMapError` and a `google.maps.Marker` 
 - Claude Code hooks in `.claude/settings.json`: `Stop` runs `npm run check:quick` and blocks once on failure; `PreToolUse` blocks edits to `.env`
 - Tested with probe files and piped hook input (see the change summary); the `.env` hook could not be triggered from a live tool call because the `Read(./.env)` deny rule rejects the write first
 
+### Harness improvement step (2026-12-03)
+
+- `docs/IMPROVE.md`: at Deploy, after the review fixes and before the merge, turn repeated mistakes into rules or checks, prune stale guidance, then improve the file itself; linked from `AGENTS.md`
+
 ## How to run
 
 Needs Node 22 or later.

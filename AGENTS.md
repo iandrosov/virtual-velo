@@ -11,6 +11,7 @@ in the world while biking. Anyone can ride around globe with this simple app, ri
 - `docs/STATUS.md`: what's done so far
 - `docs/STANDARDS.md`: coding standards to follow
 - `docs/REVIEW.md`: what to check in review
+- `docs/IMPROVE.md`: how to improve the harness. Follow it at Deploy, after the review fixes and before the merge.
 
 When a change lands, update `docs/spec.md` so it describes the product including that change.
 
