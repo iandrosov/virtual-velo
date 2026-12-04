@@ -246,7 +246,7 @@ Page names are `home`, `journey`, `ride` (the POC used `index`, `startmap`, `bik
 | `riderImageFor(heading)`           | Left or right rider image (R23).                                        |
 | `formatDistance(metres)`           | `"1.23 km"`.                                                            |
 | `formatElapsed(ms)`                | `"4:05"`, `"1:04:05"`.                                                  |
-| `formatCoordinates(lat, lng)`      | `"34.33584, 134.15533"` (5 decimals); shared by Home, Journey and Ride. |
+| `formatCoordinates(lat, lng)`      | `"34.48357, 134.19903"` (5 decimals); shared by Home, Journey and Ride. |
 | `parseLastPosition(json)`          | Return `{ lat, lng, heading }` or `null` for anything invalid.          |
 | `rideUrl({ lat, lng, heading })`   | `/bike?lat=..&long=..[&heading=..]`.                                    |
 | `createStepQueue(step, timeoutMs)` | One in flight, one queued (C9).                                         |
@@ -265,13 +265,13 @@ Page names are `home`, `journey`, `ride` (the POC used `index`, `startmap`, `bik
 
 ### Presets
 
-| #   | Name           | Lat                 | Long                |
-| --- | -------------- | ------------------- | ------------------- |
-| 1   | Shido JR       | `34.322007`         | `134.173110`        |
-| 2   | Okushi Oda     | `34.359598`         | `134.214579`        |
-| 3   | Shioya Station | `34.33584261463387` | `134.1553317401958` |
+| #   | Name               | Lat         | Long         |
+| --- | ------------------ | ----------- | ------------ |
+| 1   | Shodoshime Tonosho | `34.483568` | `134.199027` |
+| 2   | Nakayama Terrace   | `34.502892` | `134.238773` |
+| 3   | Shodo Furusatomura | `34.469356` | `134.238321` |
 
-All three are in Sanuki and Takamatsu, Kagawa, Japan, carried over from the POC. The Journey layout allows 3 to 5.
+All three are on Shodoshima, Kagawa, Japan. Preset 1, Shodoshime Tonosho, is the default start: the Journey map centres on it before fitting the bounds, and the e2e fake Maps road starts there. They replace the POC presets in Sanuki and Takamatsu. The Journey layout allows 3 to 5.
 
 ## Visual design
 
@@ -340,7 +340,7 @@ White panel bar, full width, 64 px tall: logo (32 px) and the word "Virtual-Velo
 |  Pedal your home trainer and     |                         | |
 |  roll through Street View,       +-------------------------+ |
 |  anywhere in the world.  (h1)    | Your last ride          | |
-|  [ Start a ride ]                | 34.33584, 134.15533     | |
+|  [ Start a ride ]                | 34.48357, 134.19903     | |
 |                                  | heading 72  [Continue..]| |
 |                                  +-------------------------+ |
 |  +--one panel---------------------------------------------+  |
@@ -374,11 +374,11 @@ White panel bar, full width, 64 px tall: logo (32 px) and the word "Virtual-Velo
 | Pick a start       |                  [legend: start, you]   |
 | Suggested places   |                                         |
 | in Kagawa, Japan.  |         (1) (2) (3) markers             |
-| +--1 Shido JR----+ |         (o) your location               |
-| | 34.32201, ...  | |                                         |
+| +--1 Tonosho-----+ |         (o) your location               |
+| | 34.48357, ...  | |                                         |
 | +----------------+ |      +--card------------+               |
-| +--2 Okushi Oda--+ |      | Street View found|               |
-| +--3 Shioya St.--+ |      | 34.32562, ...    |               |
+| +--2 Nakayama----+ |      | Street View found|               |
+| +--3 Furusato----+ |      | 34.48812, ...    |               |
 | +--Continue last-+ |      | [Start ride here]|               |
 | | ride [Continue]| |      +--------v---------+               |
 | +----------------+ |               .  dropped pin            |

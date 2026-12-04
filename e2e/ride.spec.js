@@ -15,7 +15,7 @@ const ownServerFixture = {
 };
 const test = base.extend(ownServerFixture);
 
-const START = { lat: 34.322007, lng: 134.17311 };
+const START = { lat: 34.483568, lng: 134.199027 };
 const RIDE_URL = `/bike?lat=${START.lat}&long=${START.lng}`;
 const STORAGE_KEY = 'virtualVelo.lastPosition';
 
@@ -231,7 +231,7 @@ test('E22: reload resumes at the last position with distance and time reset', as
 
 test('E23: a new start from Journey is not overridden by the saved position', async ({ page }) => {
   await page.goto('/');
-  const elsewhere = { lat: 34.322007, lng: 134.17811, heading: 270 };
+  const elsewhere = { lat: 34.483568, lng: 134.204027, heading: 270 };
   await page.evaluate(
     ([key, value]) => localStorage.setItem(key, JSON.stringify(value)),
     /** @type {[string, typeof elsewhere]} */ ([STORAGE_KEY, elsewhere]),

@@ -12,7 +12,7 @@ Include the image `mockup-b-docked.png` and other .png files from the `docs/mock
 
 ## Decisions
 
-- Images: `docs/mockups/mockup-b-docked.png` for the overview, plus `strat-journey-map.png` (Journey) and `split-view-map.png` (Ride). The other mockups (a-classic, b-docked-photo, c-map-first) were not chosen and stay out of the README.
+- Images: `docs/mockups/mockup-b-docked.png` for the overview, plus `start-journey-map.png` (Journey) and `split-view-map.png` (Ride). The other mockups (a-classic, b-docked-photo, c-map-first) were not chosen and stay out of the README.
 - Audience: riders first (quickstart: install, start, ride), then a short Development section covering `npm run check`, tests and links to `docs/spec.md`, `docs/STATUS.md`, `docs/STANDARDS.md` and `docs/changes/`.
 
 ## Constraints

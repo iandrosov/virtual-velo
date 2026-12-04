@@ -2,9 +2,9 @@
 const { test, expect, saveLastPosition } = require('./fixtures');
 
 const PRESETS = [
-  { name: 'Shido JR', lat: 34.322007, lng: 134.17311 },
-  { name: 'Okushi Oda', lat: 34.359598, lng: 134.214579 },
-  { name: 'Shioya Station', lat: 34.33584261463387, lng: 134.1553317401958 },
+  { name: 'Shodoshime Tonosho', lat: 34.483568, lng: 134.199027 },
+  { name: 'Nakayama Terrace', lat: 34.502892, lng: 134.238773 },
+  { name: 'Shodo Furusatomura', lat: 34.469356, lng: 134.238321 },
 ];
 const USER_LOCATION = { latitude: 34.2, longitude: 134.0 };
 
@@ -54,13 +54,13 @@ test.describe('E7: fit bounds', () => {
 
 test('E8: a sidebar entry pans to the preset and its card starts a ride there', async ({ page }) => {
   await page.goto('/start');
-  await page.getByRole('button', { name: /Okushi Oda/ }).click();
+  await page.getByRole('button', { name: /Nakayama Terrace/ }).click();
   await expect
     .poll(() => page.evaluate(() => window.__fakeMaps.maps[0].getCenter()?.toJSON()))
     .toEqual({ lat: PRESETS[1].lat, lng: PRESETS[1].lng });
-  await expect(infoWindow(page).getByRole('heading')).toHaveText('2. Okushi Oda');
+  await expect(infoWindow(page).getByRole('heading')).toHaveText('2. Nakayama Terrace');
   await infoWindow(page).getByRole('button', { name: 'Start ride' }).click();
-  await expect(page).toHaveURL(/\/bike\?lat=34\.359598&long=134\.214579$/);
+  await expect(page).toHaveURL(/\/bike\?lat=34\.502892&long=134\.238773$/);
 });
 
 test('E9: clicking a road with coverage offers a ride from the snapped position', async ({ page }) => {
@@ -89,10 +89,10 @@ test.describe('E11: Continue card', () => {
   });
 
   test('is shown with a saved position and continues the ride', async ({ page }) => {
-    await saveLastPosition(page, { lat: 34.33584, lng: 134.15533, heading: 72 });
+    await saveLastPosition(page, { lat: 34.48357, lng: 134.19903, heading: 72 });
     await page.goto('/start');
-    await expect(page.getByText('34.33584, 134.15533 · heading 72°')).toBeVisible();
+    await expect(page.getByText('34.48357, 134.19903 · heading 72°')).toBeVisible();
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
-    await expect(page).toHaveURL(/\/bike\?lat=34\.33584&long=134\.15533&heading=72$/);
+    await expect(page).toHaveURL(/\/bike\?lat=34\.48357&long=134\.19903&heading=72$/);
   });
 });

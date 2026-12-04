@@ -92,7 +92,13 @@ Known: Google logs `NoApiKeys`, `ApiProjectMapError` and a `google.maps.Marker` 
 ### README (`docs/changes/insta-docs/`, 2026-12-03)
 
 - `README.md`: overview, quick start (Node 22, `npm install`, `npm start`, optional `MAP_API_KEY` and `PORT`), riding controls, ESP8266 device with a link to `trailblazer-bike-esp8266`, tech stack, architecture diagram, known issues, development commands, docs index
-- Images: `mockup-b-docked.png` (chosen design); `strat-journey-map.png` and `split-view-map.png` are prototype screenshots without a Maps key and are captioned as such
+- Images: `mockup-b-docked.png` (chosen design); `start-journey-map.png` and `split-view-map.png` are prototype screenshots without a Maps key and are captioned as such
+
+### Presets moved to Shodoshima (2026-12-04)
+
+- `public/js/presets.js`: Shodoshime Tonosho, Nakayama Terrace, Shodo Furusatomura (Shodoshima, Kagawa) replace the POC presets in Sanuki and Takamatsu; Shodoshime Tonosho is the default start
+- Tests follow: `e2e/fake-maps.js` road start, ride, live, journey and home specs, and `test.mjs` sample coordinates; `docs/spec.md` Presets and examples
+- Mockups in `docs/mockups/` still show the POC presets; they are reference only
 
 ## How to run
 

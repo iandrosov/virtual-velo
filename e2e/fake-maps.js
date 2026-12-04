@@ -15,7 +15,7 @@
   // (about 92 m) apart, with one side road going north from the start.
   /** @returns {FakeMapsGraph} */
   function defaultGraph() {
-    const start = { lat: 34.322007, lng: 134.17311 };
+    const start = { lat: 34.483568, lng: 134.199027 };
     /** @type {FakeMapsGraph} */
     const road = {};
     for (let i = 0; i < 10; i += 1) {

@@ -62,11 +62,11 @@ test.describe('E4: hero card', () => {
   });
 
   test('Continue last ride opens the saved position', async ({ page }) => {
-    await saveLastPosition(page, { lat: 34.33584, lng: 134.15533, heading: 72 });
+    await saveLastPosition(page, { lat: 34.48357, lng: 134.19903, heading: 72 });
     await page.goto('/');
-    await expect(page.getByText('34.33584, 134.15533 · heading 72°')).toBeVisible();
+    await expect(page.getByText('34.48357, 134.19903 · heading 72°')).toBeVisible();
     await page.getByRole('button', { name: 'Continue last ride' }).click();
-    await expect(page).toHaveURL(/\/bike\?lat=34\.33584&long=134\.15533&heading=72$/);
+    await expect(page).toHaveURL(/\/bike\?lat=34\.48357&long=134\.19903&heading=72$/);
   });
 });
 

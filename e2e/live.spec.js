@@ -1,7 +1,7 @@
 /** @import { Page } from '@playwright/test' */
 const { test, expect } = require('@playwright/test');
 
-const SHIDO_JR = { lat: 34.322007, lng: 134.17311 };
+const START = { lat: 34.483568, lng: 134.199027 };
 
 const positionInUrl = (/** @type {Page} */ page) => {
   const params = new URL(page.url()).searchParams;
@@ -10,7 +10,7 @@ const positionInUrl = (/** @type {Page} */ page) => {
 
 test('L1: Forward on real Street View moves the panorama and the rider and adds distance', async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto(`/bike?lat=${SHIDO_JR.lat}&long=${SHIDO_JR.lng}`);
+  await page.goto(`/bike?lat=${START.lat}&long=${START.lng}`);
 
   // With no heading in the URL the ride turns to the first link once links load,
   // and saves that heading to the URL, so the panorama is ready to step.

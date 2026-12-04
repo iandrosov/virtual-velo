@@ -76,16 +76,16 @@ describe('server', () => {
   });
 
   test('U3: GET /bike renders the start position with an empty heading', async () => {
-    const { status, body } = await get('/bike?lat=34.32&long=134.17');
+    const { status, body } = await get('/bike?lat=34.48&long=134.19');
     assert.strictEqual(status, 200);
-    assert.strictEqual(dataAttribute(body, 'lat'), '34.32');
-    assert.strictEqual(dataAttribute(body, 'lng'), '134.17');
+    assert.strictEqual(dataAttribute(body, 'lat'), '34.48');
+    assert.strictEqual(dataAttribute(body, 'lng'), '134.19');
     assert.strictEqual(dataAttribute(body, 'heading'), '');
   });
 
   test('U4: GET /bike accepts heading 0, 72 and 360', async () => {
     for (const heading of ['0', '72', '360']) {
-      const { status, body } = await get(`/bike?lat=34.32&long=134.17&heading=${heading}`);
+      const { status, body } = await get(`/bike?lat=34.48&long=134.19&heading=${heading}`);
       assert.strictEqual(status, 200, `heading ${heading}`);
       assert.strictEqual(dataAttribute(body, 'heading'), heading);
     }
@@ -113,7 +113,7 @@ describe('server', () => {
 
   test('U6: GET /bike rejects heading -1, 361 and abc', async () => {
     for (const heading of ['-1', '361', 'abc']) {
-      const { status } = await get(`/bike?lat=34.32&long=134.17&heading=${heading}`);
+      const { status } = await get(`/bike?lat=34.48&long=134.19&heading=${heading}`);
       assert.strictEqual(status, 400, `heading ${heading}`);
     }
   });

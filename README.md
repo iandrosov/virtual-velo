@@ -10,7 +10,7 @@ Bike touring is a great way to see the world, but many people can't do it becaus
 
 The app runs on your own computer and opens in Chrome. A small sensor board on the trainer tells the app each time you pedal. Without the board, you can ride with the keyboard.
 
-![Home and Journey design (mockup B)](docs/mockups/mockup-b-docked.png)
+![Home and Journey design (mockup B)](docs/mockups/mockup-b-docked-photo.png)
 
 _Home and Journey pages as designed (mockup B)._
 
@@ -62,13 +62,27 @@ Without a key, the app still works, but maps are darkened and show a "for develo
 
 Your last position (latitude, longitude, heading) is saved in the browser's `localStorage`. Distance and time start again on each ride.
 
-![Journey map from the prototype](docs/mockups/strat-journey-map.png)
+![Journey map from the prototype](docs/mockups/start-journey-map.png)
 
 _Journey map with the suggested starts, from the `trailblazer-bike-web` prototype, without a Maps key._
 
 ![Ride view from the prototype](docs/mockups/split-view-map.png)
 
-_Ride view: map on the left, Street View on the right. From the prototype, without a Maps key, so the maps are darkened and watermarked._
+_Ride view: map on the left, Street View on the right. From the prototype, without a Google Maps API key, so the maps are darkened and watermarked._
+
+![Ride view prototype test](docs/mockups/ride-view.png)
+
+_Ride view: Street View with Google Maps API key, show the actual images._
+
+![Complete setup view](docs/mockups/home-setup.png)
+
+_Setup: A complete setup with bike-trainer durinf prototype testing._
+
+![Simple fintness bike](docs/mockups/bike-fitnes.png)
+
+_Fitness bike: The simple bike can be used with this setup._
+
+[Example: Comfortabike 4922 Model AFBX4922](https://alinco.co.jp/fitness/catalog/pdf/?category=fitnessbike)
 
 ## Bike-trainer device
 

@@ -26,7 +26,7 @@ Target: about 120–160 lines.
    - `git clone`, `npm install`, `npm start`, open `http://localhost:3000`.
    - Optional env: `MAP_API_KEY`, `PORT`, shown for macOS/Linux (`MAP_API_KEY=... npm start`) and Windows PowerShell (`$env:MAP_API_KEY="..."; npm start`). No `.env` file.
    - Startup log line shows the local URL and the sensor board `/forward` address.
-4. **Riding**: Home, Journey (`/start`, pick a preset or click a road), Ride (`/bike`). Controls table: Forward button / Up arrow / pedal stroke; turn with Left/Right buttons, arrow keys or drag. Distance and time; resume after refresh from `localStorage`. Images `strat-journey-map.png` and `split-view-map.png`.
+4. **Riding**: Home, Journey (`/start`, pick a preset or click a road), Ride (`/bike`). Controls table: Forward button / Up arrow / pedal stroke; turn with Left/Right buttons, arrow keys or drag. Distance and time; resume after refresh from `localStorage`. Images `start-journey-map.png` and `split-view-map.png`.
 5. **Bike-trainer device**: ESP8266 NodeMCU sends `POST /forward` per pedal stroke; point it at the address from the startup log; same local network. Link to https://github.com/iandrosov/trailblazer-bike-esp8266 for build and firmware (out of scope here). Without a device, the on-screen buttons and keys work.
 6. **Tech stack**: short table condensed from `docs/TECH_STACK.md`, with a link to it.
 7. **Design & architecture**: the Mermaid flowchart from `docs/spec.md` Architecture, 3–4 bullets on the flow (device → server → WebSocket → Ride page → Street View), link to `docs/spec.md` Design and `docs/BRAND.md`.
