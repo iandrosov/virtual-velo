@@ -267,11 +267,11 @@ Page names are `home`, `journey`, `ride` (the POC used `index`, `startmap`, `bik
 
 | #   | Name               | Lat         | Long         |
 | --- | ------------------ | ----------- | ------------ |
-| 1   | Shodoshime Tonosho | `34.483568` | `134.199027` |
+| 1   | Shodoshima Tonosho | `34.483568` | `134.199027` |
 | 2   | Nakayama Terrace   | `34.502892` | `134.238773` |
 | 3   | Shodo Furusatomura | `34.469356` | `134.238321` |
 
-All three are on Shodoshima, Kagawa, Japan. Preset 1, Shodoshime Tonosho, is the default start: the Journey map centres on it before fitting the bounds, and the e2e fake Maps road starts there. They replace the POC presets in Sanuki and Takamatsu. The Journey layout allows 3 to 5.
+All three are on Shodoshima, Kagawa, Japan. Preset 1, Shodoshima Tonosho, is the default start: the Journey map centres on it before fitting the bounds, and the e2e fake Maps road starts there. They replace the POC presets in Sanuki and Takamatsu. The Journey layout allows 3 to 5.
 
 ## Visual design
 

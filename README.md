@@ -8,6 +8,8 @@ Ride anywhere from home. Pedal your home trainer and roll through Google Street 
 
 Bike touring is a great way to see the world, but many people can't do it because of age, health, weather or travel limits. Virtual-Velo lets anyone with a stationary bike-trainer ride real roads from home. You pick a start point on a map, then each pedal stroke moves you forward in Street View. You steer with the arrow keys or by dragging the view.
 
+This project demonstrates the phases of the [AI-native SDLC Playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) by [Anthropic](https://www.anthropic.com/). Each phase (Plan, Design, Build, Test, Deploy, Maintain) is documented with intent, specs and status, tracking the MVP and future improvements.
+
 The app runs on your own computer and opens in Chrome. A small sensor board on the trainer tells the app each time you pedal. Without the board, you can ride with the keyboard.
 
 ![Home and Journey design (mockup B)](docs/mockups/mockup-b-docked-photo.png)
@@ -72,13 +74,13 @@ _Ride view: map on the left, Street View on the right. From the prototype, witho
 
 ![Ride view prototype test](docs/mockups/ride-view.png)
 
-_Ride view: Street View with Google Maps API key, show the actual images._
+_Ride view: Street View with a Google Maps API key, showing the actual images._
 
 ![Complete setup view](docs/mockups/home-setup.png)
 
-_Setup: A complete setup with bike-trainer durinf prototype testing._
+_Setup: A complete setup with bike-trainer during prototype testing._
 
-![Simple fintness bike](docs/mockups/bike-fitnes.png)
+![Simple fitness bike](docs/mockups/bike-fitness.png)
 
 _Fitness bike: The simple bike can be used with this setup._
 

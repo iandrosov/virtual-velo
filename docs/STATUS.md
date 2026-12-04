@@ -96,7 +96,7 @@ Known: Google logs `NoApiKeys`, `ApiProjectMapError` and a `google.maps.Marker` 
 
 ### Presets moved to Shodoshima (2026-12-04)
 
-- `public/js/presets.js`: Shodoshime Tonosho, Nakayama Terrace, Shodo Furusatomura (Shodoshima, Kagawa) replace the POC presets in Sanuki and Takamatsu; Shodoshime Tonosho is the default start
+- `public/js/presets.js`: Shodoshima Tonosho, Nakayama Terrace, Shodo Furusatomura (Shodoshima, Kagawa) replace the POC presets in Sanuki and Takamatsu; Shodoshima Tonosho is the default start
 - Tests follow: `e2e/fake-maps.js` road start, ride, live, journey and home specs, and `test.mjs` sample coordinates; `docs/spec.md` Presets and examples
 - Mockups in `docs/mockups/` still show the POC presets; they are reference only
 
